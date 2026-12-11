@@ -6,9 +6,8 @@ history.
 Polish edition: *KASKADA: weryfikacja obliczeniowa 64-bitowego testu pierwszości i krytyczna replikacja
 pomiarów wydajności* ([`paper/pl/`](paper/pl/), summary [below](#streszczenie-pl)).
 
-> **Status.** This edition is prepared for publication. Repository:
-> <https://github.com/Rude-Studio/KASKADA>. No release date, DOI or arXiv identifier exists yet
-> ([PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md)).
+> **Edition 3.2 · 11 December 2026.** [GitHub release v3.2](https://github.com/Rude-Studio/KASKADA/releases/tag/v3.2).
+> DOI and arXiv identifier are pending ([PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md)).
 >
 > **Review status.** The work was reviewed only by AI systems (Fable, Astra and independent AI-based
 > checks). **No independent human peer review has taken place**, and the AI reviews are not formal

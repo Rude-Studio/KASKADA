@@ -57,9 +57,8 @@ Scientific
 Package and process
 * Code is licensed under MIT and the text, figures and own data under CC BY 4.0, only to the extent
   that rights are actually held (`Copyright (c) 2026 Konrad Wybraniec`; [LICENSING.md](LICENSING.md));
-  whether AI-generated parts attract copyright at all depends on the jurisdiction. The package is
-  prepared for publication, not published: `CITATION.cff` names the destination repository but has no
-  `date-released`, DOI or other identifier, because none exists yet
+  whether AI-generated parts attract copyright at all depends on the jurisdiction. The dated release is
+  recorded in `CITATION.cff` (2026-12-11); DOI and arXiv identifier remain pending
   ([PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md)).
 * `CITATION.cff` can state only one licence relation (a list means "either licence"); it gives MIT for
   the repository and CC BY 4.0 for the paper (`preferred-citation`). The per-file scope is in

@@ -6,12 +6,9 @@
 # Licences: CFF can express only one relation between several licences (a list means "OR"), so the
 # repository is given as MIT (code) and the paper in "preferred-citation" as CC-BY-4.0. The paper,
 # documentation, original figures and own data are CC BY 4.0, code MIT: see LICENSING.md.
-# Repository: https://github.com/Rude-Studio/KASKADA is the confirmed destination of the public
-# repository; at the time this package was prepared it was private and empty, so this edition is
-# prepared for publication, not yet published there. Contact designated by the author; GitHub Issues
-# are preferred for bug reports and research discussion.
-# Not set because they do not exist yet (PUBLICATION_CHECKLIST.md): date-released (set at actual
-# publication), doi (after the Zenodo archive), identifiers (e.g. arXiv ID after submission).
+# Repository: https://github.com/Rude-Studio/KASKADA. Edition 3.2 release date: 2026-12-11.
+# Contact designated by the author; GitHub Issues are preferred for bug reports and discussion.
+# DOI and arXiv identifier are pending their respective archive/submission steps.
 cff-version: 1.2.0
 message: >-
   If you use this work, please cite the paper as given in preferred-citation. Formal author:
@@ -27,6 +24,7 @@ title: >-
   Performance Benchmarks
 # Polish title: KASKADA: weryfikacja obliczeniowa 64-bitowego testu pierwszości i krytyczna replikacja pomiarów wydajności
 version: "3.2"
+date-released: "2026-12-11"
 license: MIT
 repository-code: "https://github.com/Rude-Studio/KASKADA"
 authors:
@@ -76,6 +74,7 @@ preferred-citation:
   collection-title: "Rude Studio Research Paper"
   number: "001"
   version: "3.2"
+  date-released: "2026-12-11"
   license: CC-BY-4.0
   repository-code: "https://github.com/Rude-Studio/KASKADA"
   languages:

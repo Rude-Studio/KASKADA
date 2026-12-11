@@ -1,13 +1,19 @@
 # Changelog
 
-Dates are working dates of the project. None of the releases below has been published by the
-project; the publication date of Edition 3.2 is set only at actual publication ([PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md)).
+Edition 3.2 is dated 11 December 2026. Dates of earlier internal releases are working dates,
+not public release dates ([PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md)).
+
+## Edition 3.2 — release metadata, 11 December 2026
+
+* Recorded the release date in both citation entries, linked the GitHub release, and updated the
+  publication checklist and status wording. The reviewed scientific content, source code, historical
+  archives, datasets and licence texts are unchanged. DOI and arXiv identifier remain pending.
 
 ## Edition 3.2 — publication-ready package
 
 Final packaging for publication on the basis of the author's decisions; no new experiment and no
 change to any scientific result, algorithm, proof or numerical finding. Edition number unchanged. The
-release is prepared, not published. Every change of the public tree, with its reason and rights basis:
+package was prepared for publication before the release-metadata update above. Every packaging change, with its reason and rights basis:
 
 * **Authorship, responsibility and contact** (author's decision). The author accepts responsibility
   for the final scientific content including AI-assisted contributions; contact
@@ -21,8 +27,8 @@ release is prepared, not published. Every change of the public tree, with its re
   covered.
 * **Repository and publication sequence** (author's decision). Repository address
   <https://github.com/Rude-Studio/KASKADA> in the README, the paper and `CITATION.cff`
-  (`repository-code`); the package states that it is prepared, not published; `date-released`, DOI and
-  arXiv ID remain unset until they exist. `PUBLICATION_CHECKLIST.md` now separates decided and
+  (`repository-code`); the preparation-stage package left `date-released`, DOI and
+  arXiv ID unset. The release date was added in the subsequent metadata update above. `PUBLICATION_CHECKLIST.md` now separates decided and
   implemented items, steps pending execution (GitHub → Zenodo → arXiv) and open questions.
 * **Operator-repair scripts withheld** (author's decision; rights not established).
   `history/v2/operator-repair/` (the three scripts and their record) is removed from the public tree
