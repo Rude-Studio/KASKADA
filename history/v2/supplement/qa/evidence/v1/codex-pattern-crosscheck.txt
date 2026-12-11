@@ -1,0 +1,9 @@
+Independent spot-check of current generated content/03_wzorce.html
+
+Method: Python 3 bytearray sieve over n=1..10^7, independently marking multiples of all primes p<=y; independent multiplication for the finite Euler product.
+
+Observed counts/densities, product:
+y=97: 1,203,442 / 10^7 = 0.1203442; product 0.12032.
+y=293: 978,019 / 10^7 = 0.0978019; product 0.09746.
+y=997: 778,238 / 10^7 = 0.0778238; product 0.08097.
+These match the rounded values printed in section 3.3. Limits: one numerical spot-check, not a review of all pattern tables or the proofs in section 3.

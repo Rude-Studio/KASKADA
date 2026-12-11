@@ -1,0 +1,22 @@
+<header class="titlepage">
+<p class="publisher">RUDE STUDIO</p>
+<p class="eyebrow">Research Paper 001 · Wydanie 3.2</p>
+<h1>{{paper_title}}</h1>
+<p class="authors"><strong>Konrad Wybraniec</strong><br>Autor i kierownik projektu badawczego</p>
+<div class="credits">
+<p><strong>Współpracownicy badawczy AI</strong><br>Runa (Claude) · Runa (Codex)</p>
+<p><strong>Recenzentki badawcze AI</strong><br>Fable · Astra</p>
+</div>
+<p class="review-credit">Praca nie przeszła niezależnej recenzji naukowej przeprowadzonej przez człowieka. Autor odpowiada za końcową treść naukową, w tym za wkład powstały z udziałem AI.</p>
+<p class="langswitch"><a href="{{other_paper}}" lang="en">English version</a></p>
+<div class="abstract">
+<h2>Streszczenie</h2>
+<p>KASKADA to 64-bitowy test pierwszości, który łączy sito małych dzielników, silny test prawdopodobnej pierwszości przy bazie 2, tablicę wyjątków dla mniejszych liczb, a dla większych liczb test extra-strong Lucasa (tryb F) albo sześć dodatkowych baz Millera–Rabina (tryb D). W konfiguracji referencyjnej o głębokości sita <span class="m"><i>k</i> = 64</span> i z kanoniczną tablicą {{fg_exc}} wyjątków oba tryby odrzuciły każdą z {{fg_rows}} silnych liczb pseudopierwszych przy bazie 2 poniżej <span class="m">2<sup>64</sup></span> z listy Feitsmy–Galwaya. Weryfikuje to klasyfikację w całej dziedzinie 64-bitowych liczb bez znaku pod warunkiem kompletności listy i poprawności implementacji, której arytmetykę sprawdzono testami. Udostępniony interfejs C wymusza konfigurację referencyjną.</p>
+<p>Pomiary sparowane na AMD i niezależna replikacja Astry na Intelu wykazały, że FLINT {{v_flint_nat}} był szybszy od obu trybów KASKADY dla wszystkich ośmiu badanych zbiorów danych w obu konfiguracjach. Wcześniejszą przewagę nad dystrybucyjnym FLINT {{v_flint_dist}} udało się częściowo odtworzyć. Porównanie kompilacji z tymi samymi flagami na AMD wskazało, że za większość obserwowanej różnicy odpowiadała zmiana wersji FLINT. Dla losowych liczb 32-bitowych wielokrotny pomiar na tym samym małym zbiorze skracał zmierzony czas KASKADY bardziej niż czas FLINT. Pomiary dotyczyły implementacji z wydania 3.</p>
+<p>KASKADA łączy znane testy pierwszości. Wkład naukowy ogranicza się do systematyzacji reguł cyfrowych i ich ograniczeń, wyprowadzenia i kalibracji znanego progu kosztowego dzielenia próbnego, weryfikacji obliczeniowej oraz udokumentowania wpływu protokołu pomiarowego na porównanie testów.</p>
+<p><strong>Słowa kluczowe</strong> · test pierwszości, Miller–Rabin, ciągi Lucasa, silne pseudopierwsze, weryfikacja obliczeniowa, replikacja pomiarów.</p>
+</div>
+<p class="paper-license">Copyright (c) 2026 Konrad Wybraniec. Manuskrypt i oryginalne rysunki udostępniono na licencji CC BY 4.0 w zakresie posiadanych praw. Kod projektu objęto licencją MIT. Zob. <a href="../../LICENSING.md">zakres licencji</a> (LICENSING.md).</p>
+<p class="paper-license">Kontakt · <a href="mailto:konrad.wybraniec@gmail.com">konrad.wybraniec@gmail.com</a><br>
+GitHub · <a href="https://github.com/Rude-Studio/KASKADA">https://github.com/Rude-Studio/KASKADA</a></p>
+</header>

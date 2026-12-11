@@ -1,0 +1,1730 @@
+N O TA B A D A W C Z A · A R Y T M E T Y K A A L G O R Y T M I C Z N A
+
+
+
+
+Od ostatniej cyfry do dowodu
+pierwszości
+Koło reszt, kaskada testów i granice gwarancji
+
+
+Runa · opracowanie projektowe
+10 grudnia 2026
+
+
+
+
+Streszczenie
+Nota rozwija filtr końcówek w atlas reguł podzielności opartych na resztach, przedstawia
+twierdzenia o granicach wzorców cyfrowych i wyprowadza regułę kosztową wyboru głębokości
+sita. Opisuje i mierzy kaskadę małych dzielników, testu Millera–Rabina oraz testu extra-strong
+Lucasa. W lokalnym benchmarku, względem własnej implementacji siedmiu baz Millera–
+Rabina z dzieleniem przez 12 małych liczb pierwszych, kaskada była 1,69 raza szybsza na
+mieszanych nieparzystych wejściach 64-bitowych, 2,41 raza na mieszanych 32-bitowych i 2,44
+raza na próbkach pierwszych 64-bitowych; na półpierwszych 32×32-bitowych nie dała zysku
+(0,98 raza). Względem własnej implementacji BPSW z tym samym testem extra-strong Lucasa
+przyspieszenie wyniosło 1,16 raza na mieszanych 64-bitowych i 1,43 raza na 32-bitowych,
+natomiast kaskada była około 2% wolniejsza na pierwszych i 6% wolniejsza na półpierwszych.
+Zysk dla próbek pierwszych pochodzi z wariantu Lucasa, nie z sita. Nie porównywaliśmy z
+bibliotekami produkcyjnymi, a wyniki zależą od implementacji, procesora i rozkładu wejść.
+Wyczerpujące porównanie KASKADY z sitem Eratostenesa dla wszystkich liczb poniżej 236
+wykazało zero rozbieżności; sam test bazy 2 przepuścił 7396 złożonych kandydatów, które
+odrzuciły dalsze warstwy kaskady. To dowód obliczeniowy ograniczony do tego zakresu, nie
+gwarancja dla wszystkich 64-bitowych liczb. W osobnej ablacji alternatywne potęgowanie bazy
+2 z podwajaniem było 1,38 raza wolniejsze od wersji od prawej do lewej. Praca nie ustanawia
+nowej gwarancji asymptotycznej ani przewagi nad istniejącymi metodami o innych zakresach i
+warunkach; opisuje opcjonalne certyfikaty Pocklingtona dla wybranych większych liczb. Wkład
+pracy to uporządkowanie reguł i ich ograniczeń, model kosztu oraz jawne pomiary — nie
+twierdzenie o nowym, uniwersalnie szybszym teście.
+Słowa kluczowe: test pierwszości, koło reszt, sita, Miller–Rabin, ciągi Lucasa, gwarancje
+obliczeniowe.
+1. Wprowadzenie i zakres
+
+Dla liczb dziesiętnych większych od 5, ostatnia cyfra eliminuje 0, 2, 4, 5, 6 i 8: każda taka
+liczba jest podzielna przez 2 albo przez 5. Pozostają końcówki 1, 3, 7 i 9. To warunek
+konieczny dla pierwszości, nie wystarczający: na przykład 21 kończy się cyfrą 1, a jest
+złożona. Wyjątki 2 i 5 trzeba obsłużyć osobno.
+
+Ten sam pomysł nie zależy od zapisu dziesiętnego. Jeżeli znamy mały zbiór dzielników
+pierwszych, sprawdzamy, czy kandydat jest równy jednemu z nich albo czy jego reszta
+modulo któryś z nich wynosi zero. Łącząc testy dla różnych modułów, otrzymujemy koło
+reszt — filtr, który ogranicza klasy możliwych kandydatów przed kosztowniejszym testem.
+Filtr nigdy nie dowodzi pierwszości: liczba większa od modułów może być względnie
+pierwsza z ich iloczynem i nadal być złożona.
+
+W praktyce rozstrzygnięcie ma kilka znaczeń. „Złożona” może być wynikiem z pewnym
+świadkiem (dzielnikiem albo nieprzechodzącym testem). „Prawdopodobnie pierwsza” jest
+wynikiem testu losowego lub heurystycznego. „Pierwsza” wymaga algorytmu
+deterministycznego z właściwą gwarancją dla danego zakresu albo sprawdzalnego
+certyfikatu. Rozróżnienie jest istotne w zastosowaniach kryptograficznych i w każdej
+publikacji, która mówi o dokładności.
+
+Przegląd ma charakter ukierunkowany, nie systematyczny: obejmuje reprezentatywne
+rodziny algorytmów oraz źródła, które dokumentują ich gwarancje. Nie jest pełną
+bibliometrią ani nową analizą asymptotyczną. Proponowana kaskada jest projektem
+inżynierskim złożonym ze znanych narzędzi; nie przedstawiamy jej jako
+nieopublikowanego odkrycia matematycznego.
+2. Przegląd metod i gwarancji
+
+2.1. Od prostego dzielenia do testów świadków
+Dzielenie próbne. Dla n wystarczy sprawdzić dzielniki pierwsze p do √n. Jeśli żaden nie dzieli
+n, liczba jest pierwsza. Jest to proste i dokładne, lecz liczba prób rośnie wykładniczo względem
+długości zapisu wejścia. Filtr kołowy przyspiesza początek tej metody przez pomijanie
+kandydatów podzielnych przez małe pierwsze.
+Sito Eratostenesa. Sito wyznacza wszystkie liczby pierwsze do ustalonej granicy, wykreślając
+wielokrotności. Jest naturalne dla wielu kolejnych zapytań lub zakresu liczb, a nie samo w sobie
+najlepszą odpowiedzią na pojedynczą, bardzo dużą liczbę. Wzbogacanie sita o koło reszt
+ogranicza reprezentowane kandydaty.
+Test Fermata. Małe twierdzenie Fermata mówi, że dla pierwszego n i gcd(a,n)=1 zachodzi an−1
+≡ 1 (mod n). Niezgodność dowodzi złożoności. Zgodność nie dowodzi pierwszości: istnieją
+pseudopierwsze Fermata, a liczby Carmichaela przechodzą test dla każdej podstawy względnie
+pierwszej z kandydatem; liczb Carmichaela jest nieskończenie wiele [15]. To dobry filtr, ale
+słaba końcowa gwarancja.
+Solovay–Strassen. Test porównuje potęgę modularną z symbolem Jacobiego. Każda liczba
+pierwsza przechodzi; dla złożonej losowa runda wykrywa złożoność z prawdopodobieństwem co
+najmniej 1/2, a niezależne rundy obniżają błąd wykrycia złożoności wykładniczo [1]. Wynik
+„prawdopodobnie pierwsza” nie jest certyfikatem.
+Miller–Rabin (silny test prawdopodobieństwa pierwszości). Rozkłada n−1 = 2sd, d
+nieparzyste, i bada ciąg potęg modulo n. Każda nieparzysta pierwsza przechodzi każdą
+poprawną podstawę. Dla złożonej co najwyżej 1/4 podstaw jest „kłamcą silnym”, zatem t
+niezależnych, jednostajnych podstaw ogranicza prawdopodobieństwo fałszywego
+zaakceptowania do 4−t [2, 3]. To ograniczenie dotyczy losowania z właściwego rozkładu; stała
+lista baz wymaga osobnego twierdzenia i granicy zakresu.
+Inny wynik Millera daje deterministyczny test wielomianowy przy założeniu uogólnionej
+hipotezy Riemanna (GRH) dla odpowiednich charakterów Dirichleta; bez tej hipotezy nie jest to
+bezwarunkowa gwarancja [12].
+Deterministyczne zbiory świadków dla słów maszynowych. W ustalonym, ograniczonym
+zakresie można dobrać skończony zestaw baz, który wyklucza wszystkie złożone liczby w tym
+zakresie. Dla 64-bitowych liczb bez znaku często stosowany zestaw to 2, 325, 9375, 28178,
+450775, 9780504 i 1795265022 [18]. Nie wolno przenosić tej gwarancji poza jej granicę
+liczbową. Wynik dla ustalonego zestawu baz ma charakter obliczeniowy i obowiązuje wyłącznie
+w podanym przedziale; dokumentacja FLINT opisuje niezależne, również deterministyczne
+podejście tablicowe weryfikowane względem pełnej listy bazowych pseudopierwszych w
+zakresie 64-bitowym [11]. Forišek i Jančina pokazują szybsze warianty specjalizowane dla słów
+maszynowych, okupione pamięcią na tablice [4].
+
+2.2. Testy z ciągami Lucasa i rozstrzyganie
+Testy Lucasa i Baillie–PSW. Ciągi Lucasa dostarczają kongruencji analogicznych do testów
+Fermata. Testy silnego Lucasa, łączone w BPSW z silnym testem bazowym, są praktycznymi
+filtrami [13], [14]. Według dokumentacji FLINT obecnie nie jest znany złożony kontrprzykład dla
+standardowego testu BPSW, lecz „brak znanego kontrprzykładu” nie jest dowodem
+deterministycznej poprawności dla wszystkich n [3]. Dla wariantu z parametrami Method A*
+Baillie, Fiori i Wagstaff sprawdzili wszystkie 118 968 378 bazowych pseudopierwszych bazy 2
+poniżej 264 z zestawienia Feitsmy i nie znaleźli liczby przechodzącej także test Lucasa. To
+świadectwo wyczerpującego obliczenia dla konkretnej parametryzacji i zakresu, nie ogólny
+dowód algorytmu dla dowolnych n [19].
+Testy Frobeniusa. Uogólniają testowanie kongruencji na pierścienie wielomianów lub
+struktury algebraiczne związane z wielomianami. Mogą odrzucać więcej złożonych kandydatów
+na rundę, lecz trzeba precyzyjnie wskazać wariant testu i jego założenia; sama nazwa
+„Frobenius” nie określa gwarancji [17].
+Test Lucasa–Lehmera (LL). Dla szczególnej postaci liczb Mersenne’a Mp=2p−1, gdzie p jest
+nieparzystą liczbą pierwszą, definiuje się s0=4 i si+1≡si2−2 (mod Mp). Wtedy Mp jest pierwsza
+wtedy i tylko wtedy, gdy sp−2≡0 (mod Mp). To dokładny test dla tej postaci, ale nie rozstrzyga
+liczb ogólnych [20].
+Testy Pocklingtona i Protha. Rozkładają część n−1 i szukają świadków modularnych. W
+kryterium Pocklingtona, jeśli w pełni rozłożony czynnik F dzieli n−1, F>√n, a dla każdego
+pierwszego q|F są odpowiednie świadki, to n jest pierwsza [6]. Kryterium Protha dotyczy liczb
+postaci N=k·2m+1, gdzie k jest nieparzyste i 0<k<2m; jest szczególnym przypadkiem testów
+opartych na rozkładzie N−1.
+APR-CL. Test Adlemana–Pomerance’a–Rumely’ego wykorzystuje sumy Jacobiego i arytmetykę w
+pierścieniach cyklotomicznych [7]; wariant w postaci Cohena–Lenstry opisuje dokumentacja
+FLINT [6]. Jest to bezwarunkowa metoda rozstrzygająca, lecz jej gwarancja asymptotyczna nie
+oznacza, że każda implementacja będzie najszybsza dla każdego wejścia.
+ECPP. Dowód pierwszości krzywymi eliptycznymi buduje certyfikat, którego weryfikacja jest
+prostsza od znalezienia. Atkin i Morain opisują teorię i implementację ECPP [9]. To praktyczna
+droga do dowodów dużych liczb; nie należy przypisywać jej bezwarunkowego wielomianowego
+czasu wykonania.
+AKS i testy oparte na okresach Gaussa. Agrawal, Kayal i Saxena udowodnili, że PRIMES
+należy do P: istnieje bezwarunkowy, deterministyczny algorytm wielomianowy w długości
+wejścia [10]. Późniejszy test Lenstry i Pomerance’a oparty na okresach Gaussa ma czas (log
+n)6+o(1) [16]. Są to wyniki asymptotyczne, nie obietnica przewagi nad zoptymalizowanym
+testem dla słów maszynowych.
+
+2.3. Co wynika z porównania
+Nie istnieje jeden filtr, który jednocześnie jest tani, dokładny dla nieograniczonych liczb i
+praktycznie najlepszy we wszystkich zastosowaniach. Małe dzielniki i koła reszt są tanie, lecz
+tylko eliminują klasy kandydatów. Testy świadków szybko odrzucają wiele złożonych liczb, a ich
+stałe bazy są rozstrzygające wyłącznie w udowodnionym zakresie. Dla dowolnej długości można
+uzyskać dokładność przez algorytmy dowodowe, takie jak APR-CL lub AKS, albo przez
+sprawdzalny certyfikat, na przykład ECPP. System użytkowy powinien więc ujawniać, który z
+tych poziomów gwarancji zwraca.
+3. Atlas wzorców: co można odrzucić „z
+miejsca”?
+
+Punktem wyjścia jest obserwacja zleceniodawcy: liczba kończąca się cyfrą 0, 2, 4, 5, 6 lub
+8 nie jest pierwsza (poza samymi liczbami 2 i 5). Zadajemy trzy pytania: (i) czy ta
+obserwacja jest szczególnym przypadkiem ogólniejszej zasady, (ii) czy istnieją inne
+wzorce tego rodzaju i jak je systematycznie wytwarzać, (iii) czy zbiór takich wzorców
+może kiedykolwiek wystarczyć do rozstrzygnięcia pierwszości. Odpowiedzi brzmią: tak,
+tak i — to rozstrzygnięcie jest matematycznie niemożliwe (Twierdzenia 3.8–3.9).
+Wszystkie twierdzenia tej sekcji mają pełne dowody; reguły z tabel zostały dodatkowo
+sprawdzone programem (Sekcja 5).
+
+
+3.1. Filtr ostatniej cyfry
+
+  Twierdzenie 3.1 (filtr ostatniej cyfry). Niech n > 5 będzie liczbą naturalną
+  zapisaną dziesiętnie, której ostatnią cyfrą jest c. Jeżeli c ∈ {0,2,4,5,6,8}, to n jest
+  złożona. Jeżeli c ∈ {1,3,7,9}, to gcd(n,10)=1. Wśród wszystkich liczb naturalnych
+  dokładnie 4/10 ma ostatnią cyfrę z {1,3,7,9}.
+
+
+
+    Dowód. Zapis dziesiętny daje n = 10m + c, więc n ≡ c (mod 2) oraz n ≡ c (mod 5).
+    Dla c ∈ {0,2,4,6,8} liczba c jest parzysta, więc 2 ∣ n; dla c ∈ {0,5} mamy 5 ∣ n.
+    Ponieważ n > 5, dzielnik 2 lub 5 jest właściwy, zatem n jest złożona. Dla c ∈ {1,3,7,9}
+    żadna z liczb 2, 5 nie dzieli c, a więc nie dzieli n; ponieważ 2 i 5 są jedynymi
+    dzielnikami pierwszymi liczby 10, mamy gcd(n,10)=1. Ostatnia cyfra jest
+    równomiernie rozłożona na liczbach 10m, …, 10m+9, stąd udział 4/10. ∎
+
+Obserwacja ma charakter empiryczny i dowodowy jednocześnie: wśród 664 579 liczb
+pierwszych nieprzekraczających 107 żadna (poza 2 i 5) nie kończy się cyfrą z
+{0,2,4,5,6,8} (wynik programu, qa/evidence/patterns.txt), co jest zgodne z
+Twierdzeniem 3.1.
+
+
+3.2. Dlaczego ostatnia cyfra „wystarcza”, a ostatnie dwie cyfry nie
+dają nic więcej
+Naturalne pytanie brzmi: skoro ostatnia cyfra daje tyle informacji, może ostatnie dwie,
+trzy lub dziesięć cyfr zdradzą kolejne dzielniki? Poniższe twierdzenie mówi, że nie — i
+wskazuje, dlaczego.
+  Twierdzenie 3.2 (granica reguł końcówkowych). Niech b ≥ 2 będzie podstawą
+  systemu liczbowego, k ≥ 1, a p liczbą pierwszą niedzielącą b. Dla każdej reszty r
+  modulo bk istnieją liczby naturalne n ≡ r (mod bk) takie, że p ∣ n, oraz takie, że p ∤ n.
+  W konsekwencji żadna reguła, która zależy wyłącznie od ostatnich k cyfr (czyli od n
+  mod bk), nie może stwierdzić podzielności przez p; wykrywa jedynie podzielność
+  przez dzielniki pierwsze podstawy b.
+
+
+
+    Dowód. Ponieważ gcd(p, bk) = 1, z chińskiego twierdzenia o resztach układ n ≡ r
+    (mod bk), n ≡ 0 (mod p) ma rozwiązanie, a układ n ≡ r (mod bk), n ≡ 1 (mod p)
+    również. Pierwsze n jest podzielne przez p, drugie nie. Zatem reszta r nie przesądza
+    o podzielności przez p. Jeśli natomiast q jest dzielnikiem pierwszym b, to q ∣ bk, więc
+    n ≡ r (mod q) i r przesądza o podzielności n przez q. ∎
+
+
+  Dla b = 10 dzielnikami pierwszymi podstawy są tylko 2 i 5. Dlatego „ostatnia cyfra”
+  (a nawet ostatnie sto cyfr) rozpoznaje podzielność wyłącznie przez 2 i 5, i na tym
+  poziomie obserwacja zleceniodawcy jest optymalna: udział liczb ocalałych pozostaje
+  4/10 niezależnie od k. Aby odrzucić kolejne liczby, trzeba użyć informacji spoza
+  końcówki zapisu — tj. całej liczby (Sekcja 3.4) lub innej podstawy (Sekcja 3.3).
+
+
+
+
+3.3. Koła: ostatnia „cyfra” w podstawie 30, 210, 2310
+Twierdzenie 3.2 sugeruje zmianę podstawy: w podstawie M = 2 · 3 · 5 = 30 ostatnia
+„cyfra” n mod 30 rozpoznaje podzielność przez 2, 3 i 5 jednocześnie. To klasyczne koło
+(ang. wheel factorization); ujmujemy je jako uogólnienie obserwacji z Twierdzenia 3.1.
+
+
+  Twierdzenie 3.3 (koło modulo M). Niech M = p1 p2 ⋯ pr będzie iloczynem
+  różnych liczb pierwszych. Liczba n jest względnie pierwsza z M wtedy i tylko wtedy,
+  gdy n mod M należy do zbioru RM reszt względnie pierwszych z M; jest ich φ(M) = ∏
+  (pi − 1). Zatem udział liczb przechodzących filtr wynosi
+
+                                  φ(M)             1
+                                       = ∏i=1r(1 −    ).
+                                   M               pi
+
+  Każda liczba pierwsza p ∉ {p1,…,pr} ma p mod M ∈ RM.
+
+
+
+    Dowód. gcd(n, M) = gcd(n mod M, M) (algorytm Euklidesa), więc względna
+    pierwszość z M zależy tylko od reszty. Liczba reszt względnie pierwszych to φ(M), a z
+    chińskiego twierdzenia o resztach φ(M) = ∏ (pi − 1). Jeśli p jest pierwsza i różna od
+    wszystkich pi, to p nie dzieli się przez żadne pi, więc gcd(p, M) = 1. ∎
+
+Dla M = 30 ocalałe reszty to R30 = {1,7,11,13,17,19,23,29}; w szczególności każda liczba
+pierwsza większa od 3 jest postaci 6j ± 1 (to przypadek M = 6). Tabela 3.1 pokazuje, jak
+rośnie skuteczność koła; wartości obliczono programem.
+Tabela 3.1. Koło modulo M (iloczyn początkowych liczb pierwszych): liczba ocalałych reszt i udział
+odrzuconych liczb.
+
+ M                        φ(M)                 φ(M)/M                   odrzucone
+
+ 2                        1                    0,5000                   50,00 %
+
+ 6                        2                    0,3333                   66,67 %
+
+ 30                       8                    0,2667                   73,33 %
+
+ 210                      48                   0,2286                   77,14 %
+
+ 2310                     480                  0,2078                   79,22 %
+
+ 30 030                   5760                 0,1918                   80,82 %
+
+ 510 510                  92 160               0,1805                   81,95 %
+
+
+Zysk maleje wolno: każdy kolejny pierwiastek p odrzuca już tylko ułamek 1/p pozostałych
+liczb. Precyzyjny rząd wielkości daje klasyczne twierdzenie Mertensa [21]: ∏p ≤ y (1 − 1/
+p) ∼ e−γ/ln y, gdzie γ ≈ 0,5772. Zmierzone udziały liczb bez dzielnika pierwszego ≤ y w
+przedziale [1, 107] są w pełni zgodne z iloczynem (np. y = 97: iloczyn 0,12032, pomiar
+0,12034; y = 293: 0,09746 i 0,09780). Dla y = 997 pomiar (0,0778) odbiega od iloczynu
+(0,0810), ponieważ y2 ≈ 0,99 · 106 nie jest już małe względem górnego końca przedziału
+107, a liczby o dwóch dużych czynnikach pierwszych (i same liczby pierwsze większe od
+y) stanowią zauważalną część przedziału — to oczekiwany efekt skończonego zakresu, nie
+błąd twierdzenia (por. Sekcja 4.3).
+
+
+3.4. Reguły blokowe: jak odrzucać przez 3, 7, 11, 13, 37, 41, 73, 101,
+137, 271…
+Reguły podzielności przez 3 (suma cyfr) i 11 (naprzemienna suma cyfr) są powszechnie
+znane. Pokazujemy, że to dwa punkty jednej rodziny, którą można wygenerować dla
+każdej liczby pierwszej niedzielącej podstawy.
+
+
+     Twierdzenie 3.4 (reguła blokowa). Niech B ≥ 2 i p będzie liczbą pierwszą (lub
+     dowolną liczbą ≥ 2) taką, że B ≡ s (mod p) z s ∈ {+1,−1}. Jeżeli n = ∑i=0m ai Bi (0 ≤
+     ai < B) jest rozkładem n na „bloki” w podstawie B, to
+
+                                     n ≡ ∑i=0m si ai (mod p).
+
+     W szczególności p ∣ n wtedy i tylko wtedy, gdy p dzieli sumę (dla s = +1) lub
+     naprzemienną sumę (dla s = −1) bloków.
+
+
+
+       Dowód. Z B ≡ s (mod p) wynika Bi ≡ si (mod p) dla każdego i ≥ 0 (potęgowanie
+       kongruencji). Podstawiamy do n = ∑ ai Bi i redukujemy modulo p. ∎
+
+Dla B = 10k bloki to po prostu grupy po k cyfr, liczone od prawej. Przypadki k = 1: 10 ≡
++1 (mod 3) (suma cyfr; również modulo 9) oraz 10 ≡ −1 (mod 11) (naprzemienna suma
+cyfr). Przypadek k = 3: 1000 ≡ −1 (mod 1001), a 1001 = 7 · 11 · 13 — jedna
+naprzemienna suma bloków trzycyfrowych daje podzielność przez 7, 11 i 13 jednocześnie;
+1000 ≡ +1 (mod 999), 999 = 27 · 37 — zwykła suma bloków daje 27 i 37. Przypadek k =
+5: 105 ≡ 1 (mod 99999), 99999 = 9 · 41 · 271. Przypadek k = 4: 104 ≡ −1 (mod 10001),
+10001 = 73 · 137. Przypadek k = 2: 102 ≡ −1 (mod 101).
+
+
+     Lemat 3.5. Niech p będzie nieparzystą liczbą pierwszą, p ∤ b, a d = ordp(b) rzędem
+     b modulo p (najmniejszym d ≥ 1 z bd ≡ 1). Jeżeli d jest parzyste, to bd/2 ≡ −1
+     (mod p).
+
+
+
+      Dowód. Niech x = bd/2. Wtedy x2 ≡ 1 (mod p), czyli p ∣ (x−1)(x+1), a p jest pierwsza,
+      więc x ≡ 1 lub x ≡ −1. Przypadek x ≡ 1 przeczy minimalności d (bo d/2 < d). Zostaje
+      x ≡ −1. ∎
+
+
+     Twierdzenie 3.6 (istnienie i minimalna długość bloku). Dla każdej liczby
+     pierwszej p ∤ b istnieje reguła blokowa w podstawie B = bk z k = k(p), gdzie k(p) =
+     ordp(b)/2, jeżeli rząd jest parzysty (reguła naprzemienna, s=−1), a k(p) = ordp(b),
+     jeżeli jest nieparzysty (reguła sumy, s=+1). Żadne mniejsze k nie daje reguły postaci
+     Twierdzenia 3.4 dla p.
+
+
+
+      Dowód. Istnienie: przypadek parzysty wynika z Lematu 3.5, nieparzysty z definicji
+      rzędu. Minimalność: jeśli bk ≡ +1, to d ∣ k, więc k ≥ d; jeśli bk ≡ −1, to b2k ≡ 1, więc
+      d ∣ 2k, a d ∤ k (inaczej bk ≡ 1 ≢ −1 dla p > 2); stąd d jest parzyste i k jest nieparzystą
+      wielokrotnością d/2, czyli k ≥ d/2. ∎
+
+Tabela 3.2 zawiera wartości k(p) i znak s dla początkowych liczb pierwszych,
+wygenerowane programem work/exp/patterns.py. Generator odtwarza wszystkie znane
+reguły (3, 7, 11, 13, 37, 41, 73, 101, 137, 271).
+
+Tabela 3.2. Reguły blokowe w systemie dziesiętnym: k — długość bloku w cyfrach, s — znak (+ suma, −
+naprzemienna suma).
+
+ p           k          s        p          k           s        p             k           s
+
+ 3           1          +        31         15          +        67            33          +
+
+ 7           3          −        37         3           +        71            35          +
+
+ 11          1          −        41         5           +        73            4           −
+
+ 13          3          −        43         21          +        79            13          +
+
+ 17          8          −        47         23          −        83            41          +
+
+ 19          9          −        53         13          +        89            22          −
+
+ 23          11         −        59         29          −        97            48          −
+
+ 29          14         −        61         30          −        101           2           −
+  Twierdzenie 3.7 (rzadkość tanich reguł). Liczb pierwszych p z k(p) ≤ K jest co
+  najwyżej 7K2 (dla K ≥ 1, podstawa 10). Wszystkie takie liczby są dzielnikami liczb 10j
+  − 1 lub 10j + 1 dla j ≤ K.
+
+
+
+      Dowód. Jeśli k(p) = j, to 10j ≡ ± 1 (mod p), czyli p ∣ 10j − 1 lub p ∣ 10j + 1, a więc p ∣
+      102j − 1 =: Nj. Liczba Nj < 102j ma co najwyżej log2 Nj < 2j log2 10 < 6,65 j różnych
+      dzielników pierwszych. Sumując po j ≤ K dostajemy najwyżej 6,65 · K(K+1)/2 ≤ 6,65
+      K2 liczb pierwszych. ∎
+
+Twierdzenie 3.7 wyjaśnia, dlaczego „sprytne” reguły dziesiętne wyczerpują się szybko:
+przez krótkie bloki (k ≤ 5) da się odrzucić tylko liczby pierwsze 3, 7, 11, 13, 37, 41, 73,
+101, 137, 271 i 9091 (liczba 9091 pochodzi z rozkładu 105 + 1 = 11 · 9091). Wszystkie
+pozostałe liczby pierwsze, np. 17 albo 19, wymagają bloków o długości 8, 9 cyfr lub
+dłuższych, co nie ma żadnej przewagi nad zwykłym dzieleniem.
+
+Podstawa binarna: reguły blokowe dla słów maszynowych
+
+W systemie komputerowym naturalną podstawą jest B = 2w (słowa w-bitowe).
+Twierdzenie 3.4 daje wtedy test modulo 2w − 1 (zwykła suma słów z przeniesieniem
+cyklicznym) i modulo 2w + 1 (naprzemienna suma słów). Tabela 3.3 (wygenerowana i
+zweryfikowana mnożeniem; qa/evidence/limbs.txt) pokazuje, które liczby pierwsze są
+wtedy „za darmo” sprawdzane jednym przebiegiem po słowach dużej liczby.
+
+Tabela 3.3. Rozkład liczb 2w ∓ 1 na czynniki pierwsze: jedna suma słów w-bitowych daje resztę modulo
+cały iloczyn.
+
+ w      2w − 1                                                2w + 1
+
+ 16     3 · 5 · 17 · 257                                      65537
+
+ 24     32 · 5 · 7 · 13 · 17 · 241                            97 · 257 · 673
+
+ 32     3 · 5 · 17 · 257 · 65537                              641 · 6700417
+
+ 48     32 · 5 · 7 · 13 · 17 · 97 · 241 · 257 · 673           193 · 65537 · 22253377
+
+ 64     3 · 5 · 17 · 257 · 641 · 65537 · 6700417              274177 · 67280421310721
+
+
+Dla liczby o tysiącach cyfr jedna suma słów 64-bitowych (jeden liniowy przebieg) daje
+resztę modulo 264 − 1, z której — przez jedno dzielenie małych liczb — odczytujemy
+podzielność przez 3, 5, 17, 257, 641, 65537 i 6700417 naraz. Jest to ten sam pomysł co
+„odrzucanie dziewiątek”, uogólniony na podstawę 264. Nie uznajemy go za nowy
+(technikę tego typu stosuje się w bibliotekach arytmetyki wielkich liczb); jest natomiast
+jawnie zweryfikowany (18 000 losowych liczb od 100 do 3000 bitów, bloki 16-, 32- i 64-
+bitowe: 0 błędów).
+
+Praktyczna procedura dziesiętna „na papierze”
+
+Dla człowieka lub prostego programu operującego na napisie dziesiętnym sensowny jest
+poniższy kaskadowy przesiew; każdy krok to jeden przebieg po cyfrach, a po każdym
+kroku zostaje coraz mniej kandydatów:
+
+   1. ostatnia cyfra ∈ {1,3,7,9} (Tw. 3.1) — zostaje 40 % liczb;
+   2. suma cyfr niepodzielna przez 3 (zostaje 26,7 % liczb);
+   3. naprzemienna suma bloków trzycyfrowych S3: niepodzielna przez 7, 11 i 13
+      (modulo 1001; 11 można też sprawdzić naprzemienną sumą cyfr);
+   4. suma bloków trzycyfrowych modulo 999: niepodzielna przez 37; suma bloków
+      pięciocyfrowych: niepodzielna przez 41 i 271; naprzemienna suma bloków
+      czterocyfrowych: niepodzielna przez 73 i 137; naprzemienna suma bloków
+      dwucyfrowych: niepodzielna przez 101.
+
+Po wszystkich krokach ocalały udział wynosi ∏ (1 − 1/p) = 0,1759 dla p ∈
+{2,3,5,7,11,13,37,41,73,101,137,271} (obliczono). Przykład: n = 123456789. Ostatnia
+cyfra 9 — przechodzi. Suma cyfr = 45, dzieli się przez 9, więc n = 9 · 13717421 jest
+złożona. Ale np. n = 323 = 17 · 19 przechodzi wszystkie kroki 1–4 i nadal jest złożona —
+to prowadzi do kluczowego pytania z następnego punktu.
+
+
+3.5. Granice: żaden skończony zbiór wzorców nie rozstrzyga
+pierwszości
+
+  Twierdzenie 3.8 (przesiew nie jest testem). Niech y ≥ 2 i niech F będzie
+  dowolnym zbiorem reguł podzielności przez liczby pierwsze ≤ y (dowolnej postaci, w
+  dowolnej podstawie). Istnieje nieskończenie wiele liczb złożonych, które przechodzą
+  wszystkie reguły z F.
+
+
+
+    Dowód. Niech q będzie liczbą pierwszą większą od y. Liczba q2 jest złożona, a jej
+    jedynym dzielnikiem pierwszym jest q > y, więc żadna reguła wykrywająca
+    podzielność przez liczby pierwsze ≤ y jej nie odrzuci. Liczb pierwszych q > y jest
+    nieskończenie wiele. ∎
+
+Twierdzenie 3.8 jest „elementarne”, ale mówi o jednej klasie reguł. Mocniejsze
+twierdzenie obejmuje wszystkie reguły, które można zrealizować automatem skończonym
+czytającym cyfry (a więc także każdą kombinację reguł blokowych, końcówkowych, kół
+itd.).
+
+
+  Twierdzenie 3.9 (zbiór liczb pierwszych nie jest regularny). Niech b ≥ 2. Żaden
+  automat skończony nad alfabetem cyfr {0,…,b−1} nie akceptuje dokładnie zapisów
+  (bez zer wiodących) liczb pierwszych w podstawie b.
+
+
+
+    Dowód. Przypuśćmy, że deterministyczny automat A o m stanach akceptuje dokładnie
+    zapisy liczb pierwszych. Wybierzmy liczbę pierwszą, której zapis w ma co najmniej m
+    + 3 cyfr (liczb pierwszych jest nieskończenie wiele). Z lematu o pompowaniu istnieje
+    rozkład w = xyz, |y| ≥ 1, |xy| ≤ m, taki że xykz jest akceptowane dla każdego k ≥ 0.
+    Skoro xykz należy do języka, to jest zapisem (bez zer wiodących) liczby pierwszej vk
+    := val(xykz) dla każdego k ≥ 0. Ponadto vk rośnie ze wzrostem k (zapisy bez zer
+    wiodących; więcej cyfr oznacza większą wartość).
+
+    Niech ℓ = |y|, t = |z|, β = bℓ, X,Y,Z — wartości x,y,z. Wtedy
+
+                                k
+             vk = bt(X βk + Y β − 1 ) + Z,       czyli     (β − 1) vk = c1 βk + c0
+                              β−1
+
+    dla stałych całkowitych c1 = bt((β − 1)X + Y), c0 = (β − 1)Z − btY. Niech p := v0
+    (pierwsza). Ma ona co najmniej m + 3 − ℓ ≥ 3 cyfry, więc p ≥ b2 > b i p ∤ b; ponadto
+    gcd(β, β − 1) = 1, więc gcd(β, p(β − 1)) = 1. Niech k = φ(p(β − 1)) ≥ 1. Z twierdzenia
+    Eulera βk ≡ 1 (mod p(β − 1)), zatem
+
+               (β − 1) vk = c1 βk + c0 ≡ c1 + c0 = (β − 1) v0 (mod p(β − 1)).
+
+    Dzieląc przez β − 1 dostajemy vk ≡ v0 = p ≡ 0 (mod p). Ale vk > v0 = p, więc vk jest
+    podzielna przez p i różna od p, czyli złożona — sprzeczność z tym, że vk jest
+    pierwsza. ∎
+
+
+  Wynik tego typu jest znany w teorii automatów (pierwszość nie jest rozpoznawalna
+  automatem skończonym); podajemy samodzielny i kompletny dowód dla pełności
+  wywodu, bez roszczenia sobie pierwszeństwa. Praktyczny wniosek jest taki, że każdy
+  decydujący test pierwszości musi wykonywać arytmetykę, której koszt rośnie z
+  rozmiarem n (potęgowanie modularne, krzywe eliptyczne, wielomiany), a wzorce
+  cyfrowe mogą pełnić tylko rolę taniego, bezbłędnego prefiltra: odrzucają tylko liczby
+  złożone, nigdy pierwsze, ale pewności o pierwszości nigdy nie dają.
+
+
+
+Odpowiedź na pytanie zleceniodawcy brzmi więc: tak, istnieje nieskończenie wiele
+wzorców tego rodzaju (Twierdzenie 3.6 podaje je dla każdej liczby pierwszej p ∤ b) —
+ale (a) wszystkie poza dwoma pierwszymi (2 i 5) wymagają informacji spoza końcówki
+zapisu (Tw. 3.2), (b) tanie są tylko dla garści liczb pierwszych (Tw. 3.7), a (c) żaden
+skończony zestaw nie wystarcza (Tw. 3.8–3.9). Kolejna sekcja pokazuje, jak z tego
+wyciągnąć praktyczną korzyść: wybrać optymalną głębokość przesiewu i połączyć go z
+testem, który przesądza o pierwszości.
+4. Algorytm KASKADA: warstwowy test
+pierwszości z dowodem poprawności i modelem
+kosztów
+
+Sekcja 3 pokazała, że wzorce cyfrowe są tanie, ale nigdy nie rozstrzygają. Tu składamy z
+nich — i z klasycznych testów świadków — algorytm dla liczb 64-bitowych, którego każda
+warstwa ma jawnie określony rodzaj błędu, a głębokość sita jest dobrana przez wzór, a
+nie „na oko”. Nazwa KASKADA oznacza ciąg warstw, z których każda odrzuca tylko liczby
+złożone i oszczędza kosztowniejszą warstwę następną.
+
+
+4.1. Definicja algorytmu
+
+  Definicja 4.1 (KASKADA). Niech p1 = 3 < p2 = 5 < … będą kolejnymi
+  nieparzystymi liczbami pierwszymi, a k — głębokością sita (domyślnie k = 64, tj. pk
+  = 313). Dla n < 264 algorytm wykonuje:
+
+
+
+ KASKADA(n):
+
+   W0 jeśli n < 2: złożona; n = 2: pierwsza; n parzysta: złożona
+
+   W1 dla i = 1..k: jeśli p_i | n: zwróć (n = p_i)      // test mnożeniowy
+
+       jeśli n <= p_k^2: zwróć pierwsza
+
+   W2 jeśli n nie jest silnym pseudopierwszym bazy 2: złożona    // MR, Montgomery
+
+   W3a jeśli n < 2^32: zwróć (n nie należy do tablicy T)        // |T| = 1937
+
+   W3b jeśli n jest kwadratem: złożona
+
+       tryb F: zwróć wynik testu extra-strong Lucasa (P=3,4,5..; Q=1)
+
+       tryb D: zwróć wynik Millera-Rabina dla 7 baz Sinclaira
+
+               (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
+
+
+Tablica T zawiera wszystkie liczby złożone n < 232, które nie mają dzielnika pierwszego ≤
+313 i są silnymi pseudopierwszymi bazy 2; została wygenerowana obliczeniowo (Sekcja 5)
+i ma 1937 elementów. Warstwa W3a jest dzięki temu dokładnym, deterministycznym
+testem dla n < 232, w którym liczby pierwsze kosztują jedno potęgowanie modularne.
+
+
+4.2. Warstwa W1: test podzielności bez dzielenia
+
+  Lemat 4.2 (podzielność przez mnożenie). Niech p będzie nieparzyste, p−1 jego
+  odwrotnością modulo 264 i λ = ⌊ (264−1)/p ⌋. Dla 0 ≤ n < 264 zachodzi: p ∣ n ⇔ (n ·
+  p−1 mod 264) ≤ λ.
+
+
+
+    Dowód. (⇒) Jeśli n = pm, to m ≤ (264−1)/p, więc m ≤ λ, oraz n p−1 ≡ m (mod 264) i m
+    < 264, czyli n p−1 mod 264 = m ≤ λ. (⇐) Jeśli m := n p−1 mod 264 ≤ λ, to pm ≤
+    264−1, a pm ≡ n (mod 264); ponieważ obie liczby leżą w [0, 264), mamy n = pm, więc
+    p ∣ n. ∎
+Test kosztuje jedno mnożenie 64-bitowe i jedno porównanie; w pomiarze (Sekcja 5) c =
+0,25 ns na jedną liczbę pierwszą pi (zmierzone na kolejnych 512 liczbach pierwszych dla
+liczb bez małych dzielników), czyli dwa rzędy wielkości mniej niż koszt jednego silnego
+testu bazowego. Odwrotności pi−1 i progi λi są stałymi, wyliczanymi raz (iteracja
+Newtona x ← x(2 − px), pięć kroków).
+
+
+4.3. Model kosztów i optymalna głębokość sita
+Ile liczb pierwszych warto użyć w warstwie W1? Tu pojawia się prosty i dokładny wynik
+rachunkowy. Nie znaleźliśmy go sformułowanego w takiej postaci w literaturze, ale nie
+twierdzimy pierwszeństwa: zasadę „dzielenie próbne do progu kosztowego” stosuje się
+praktycznie.
+
+Oznaczmy: c — koszt jednego testu podzielności z Lematu 4.2; C — koszt jednego silnego
+testu bazy 2 (warstwa W2) wraz z inicjalizacją arytmetyki Montgomery'ego; sj = ∏i ≤ j(1 −
+1/pi), s0 = 1; Ek — oczekiwany koszt wyłącznie warstw W1 i W2 dla n losowego
+nieparzystego (jednostajnie na pełnym układzie reszt modulo p1 ⋯ pk, a w praktyce na
+przedziale długim wobec tego iloczynu), z kosztem C naliczanym każdej liczbie, która
+przeżyła sito, i z wczesnym wyjściem po pierwszym trafieniu. Warstwa W3 jest poza
+modelem: koszt całej kaskady dla różnych k oceniamy empirycznie (Sekcja 5.4).
+
+
+  Twierdzenie 4.3 (optymalna głębokość sita). W powyższym modelu
+
+                                                                      C
+               Ek = c ∑j=1k sj−1 + sk C,      Ek − Ek−1 = sk−1(c −       ).
+                                                                      pk
+
+  Zatem Ek < Ek−1 wtedy i tylko wtedy, gdy pk < R := C/c. Ciąg Ek jest więc malejący
+  dla pk < R i rosnący dla pk > R, a minimum jest osiągane dla k* = #{nieparzyste
+  liczby pierwsze p < R}. Ponadto żadna głębokość nie daje przyspieszenia warstw
+  W1–W2 większego niż 1/sk* względem braku sita.
+
+
+
+    Dowód. Krok j (test podzielności przez pj) jest wykonywany, gdy n nie ma żadnego z
+    czynników p1, …, pj−1, co (z chińskiego twierdzenia o resztach) zdarza się z
+    prawdopodobieństwem dokładnie sj−1; kosztuje wtedy c. Test bazowy W2 jest
+    wykonywany, gdy n przeżyło wszystkie k kroków, z prawdopodobieństwem sk, i
+    kosztuje C. Stąd wzór na Ek (model dotyczy kandydatów n > pk: zdarzenie n = pi,
+    przy którym W1 kończy się wcześniej, jest dla wejść 64-bitowych znikomo rzadkie i
+    jest w modelu pominięte, więc Ek to dokładny koszt idealizowanego sita bez tego
+    wyjątku). Różnica: Ek − Ek−1 = c sk−1 − C(sk−1 − sk), a sk−1 − sk = sk−1/pk. Stąd
+    druga równość i warunek pk < C/c. Ponieważ pk rośnie, znak różnicy zmienia się raz,
+    z ujemnego na dodatni, co daje minimum w k*. Dla ograniczenia: największe
+    przyspieszenie warstw W1–W2 to E0 / mink Ek = E0 / Ek*, przy czym E0 = C, a Ek* ≥
+    sk* C, bo suma kroków jest nieujemna; stąd E0 / Ek* ≤ 1/sk*. ∎
+
+Wartości zmierzone (Sekcja 5): c = 0,250 ns, C = 223,1 ns, więc R = C/c ≈ 893.
+Nieparzystych liczb pierwszych mniejszych od 893 jest 153 (ostatnia to 887), czyli k* =
+153, a sk* = 0,164 — sito nie może więc przyspieszyć warstw W1–W2 więcej niż 6,1 raza.
+Zgodnie z twierdzeniem zmierzony przebieg kosztu dla 200 000 losowych nieparzystych
+liczb 64-bitowych ma płaskie minimum dla k ∈ [96, 192] (najmniejsza zmierzona wartość:
+k = 128; Tabela 5.3). Model Ek uzupełniony o stały składnik π L (koszt Lucasa na liczbach
+pierwszych, które przeżywają W2; przybliżenie dla W3), zasilony trzema zmierzonymi
+stałymi (c, C, L) i udziałem liczb pierwszych π, odtwarza kształt krzywej całej kaskady;
+zmierzony koszt różni się od modelowego o ok. 2 ns przy k = 0 i jest wyższy o 13–16 ns od
+k ≈ 64 wzwyż. Różnicę przypisujemy wczesnemu wyjściu z pętli (błędna predykcja skoku
+przy trafieniu), którego model nie uwzględnia — jest to hipoteza, której osobno nie
+testowaliśmy.
+
+
+  Rola rozkładu wejścia. Twierdzenie 4.3 jest dokładne dla wejść jednostajnych. Gdy
+  ułamek ρ wejść stanowią „liczby trudne” (pierwsze lub złożone bez małych
+  dzielników; sito niczego na nich nie oszczędza), warunek opłacalności kroku k
+                                        (1−ρ) sk−1
+  przyjmuje postać pk < R θk z θk =                 (ta sama rachuba:
+                                     ρ + (1−ρ) sk−1
+  prawdopodobieństwo dojścia do kroku to ρ + (1−ρ)sk−1, a prawdopodobieństwo
+  trafienia — (1−ρ)sk−1/pk). Dla ρ = 0 mamy θ = 1; dla ρ = 1 sito nie ma sensu.
+  Dlatego wartość domyślna k = 64 (pk = 313) jest kompromisem: w pomiarach
+  kosztuje 2,8 % na liczbach pierwszych i 7,1 % na półpierwszych względem k = 0, a
+  na wejściach jednostajnych jest o 2 % od zmierzonego optimum (Tabela 5.3).
+
+
+
+
+4.4. Warstwa W2: silny test bazy 2 w arytmetyce Montgomery'ego
+
+  Lemat 4.4 (redukcja Montgomery'ego bez nadmiaru). Niech n < 264 będzie
+  nieparzyste, ν = n−1 mod 264 i 0 ≤ T < n · 264 zapisane jako T = T1 264 + T0. Niech
+  q = T0 ν mod 264, h = ⌊ qn/264 ⌋. Wtedy t = T1 − h (jeśli t < 0, to t + n) spełnia t ≡ T
+  · 2−64 (mod n) oraz 0 ≤ t < n.
+
+
+
+    Dowód. Z q ≡ T0 ν wynika qn ≡ T0 (mod 264), więc młodsze słowa qn i T są równe, a
+    T − qn = (T1 − h)264. Zatem t · 264 ≡ T − qn ≡ T (mod n). Dalej T1 < n (bo T < n
+    264) i 0 ≤ h < n (bo q < 264), więc −n < T1 − h < n; dodanie n przy wartości ujemnej
+    daje zakres [0, n). ∎
+
+Lemat 4.4 pozwala mnożyć w ℤn bez dzielenia 128-bitowego dla każdego nieparzystego n
+< 264 (także n ≥ 263, gdzie typowa wersja z dodawaniem T + qn przepełnia). Przejście do
+postaci Montgomery'ego wymaga tylko R = 264 mod n (jedno dzielenie 64-bitowe); R2 jest
+liczone dopiero wtedy, gdy potrzebne jest przejście z dowolnej bazy (testy Millera–Rabina
+z bazami innymi niż 2, test Lucasa).
+  Lemat 4.5 (liczby pierwsze przechodzą silny test). Niech p będzie nieparzystą
+  liczbą pierwszą, p − 1 = 2s d z d nieparzystym, a ≢ 0 (mod p). Wtedy ad ≡ 1 (mod p)
+        r
+  lub a2 d ≡ −1 (mod p) dla pewnego 0 ≤ r < s.
+
+
+                                              s
+    Dowód. Z małego twierdzenia Fermata a2 d ≡ 1. Niech r0 będzie najmniejszym r ∈
+                r                                                         r −1d
+    {0,…,s} z a2 d ≡ 1. Jeśli r0 = 0, to ad ≡ 1. W przeciwnym razie x = a2 0      spełnia
+    x2 ≡ 1 i x ≢ 1; ponieważ p jest pierwsza, (x−1)(x+1) ≡ 0 daje x ≡ −1, a r0 − 1 < s. ∎
+
+Dla bazy a = 2 istnieje „oczywista” optymalizacja: potęgowanie od lewej do prawej, w
+którym mnożenie przez bazę zastępuje dodanie x ← 2x mod n, co redukuje liczbę mnożeń
+Montgomery'ego do około 64. Pomiar pokazuje, że na testowanym procesorze jest to
+gorsze: wariant od lewej (z dodawaniem) kosztuje 308 ns, a potęgowanie od prawej do
+lewej (b ← b2, x ← x b, baza 2R mod n w postaci Montgomery'ego), z około 96
+mnożeniami, tylko 223,1 ns (1,38 raza szybciej; na półpierwszych odpowiednio 310 i 217
+ns). Powód jest architektoniczny: czas potęgowania wyznacza łańcuch zależności 64
+kolejnych kwadratów, a w wariancie od prawej mnożenie x b leży poza tym łańcuchem i
+jest wykonywane równolegle, podczas gdy dodanie w wariancie od lewej wydłuża łańcuch
+o kilka cykli na bit. Liczba mnożeń jest więc złą miarą kosztu; liczy się długość ścieżki
+krytycznej (to wyjaśnienie jest naszą interpretacją pomiaru, nie osobnym
+eksperymentem). Dla uczciwości zachowujemy oba warianty w kodzie (mr_base2,
+mr_base2_ltr).
+
+
+4.5. Warstwa W3: dokładność
+
+4.5.1. Zakres n < 232: tablica wyjątków
+
+
+  Twierdzenie 4.6 (dokładność poniżej 232; dowód obliczeniowy). Dla każdego
+  całkowitego 0 ≤ n < 232 algorytm KASKADA (w obu trybach, bo W3a nie zależy od
+  trybu) zwraca „pierwsza” wtedy i tylko wtedy, gdy n jest pierwsza.
+
+
+
+    Dowód. Dowód jest obliczeniowy i jego świadkiem jest program work/src/primelab.c
+    wraz z tablicą T. (i) Dla liczb pierwszych: liczba pierwsza n ≤ 313 jest zwracana jako
+    pierwsza przez W1 (równa się któremuś pi) lub W0 (n = 2); liczba pierwsza 313 < n
+    ≤ 3132 nie ma dzielnika ≤ 313 i jest zwracana przez skrót n ≤ pk2 w W1; liczba
+    pierwsza n > 3132 przechodzi W2 (Lemat 4.5) i nie należy do T, bo T składa się z
+    liczb złożonych, więc W3a zwraca „pierwsza”. (ii) Dla liczb złożonych: jeśli n ma
+    dzielnik pierwszy ≤ 313, odrzuca ją W1 (Lemat 4.2). W przeciwnym razie n > 3132
+    (najmniejsza taka liczba złożona to 3172); jeśli odrzuca ją W2 — gotowe; jeśli
+    przechodzi W2, to jest silnym pseudopierwszym bazy 2 bez małych dzielników, więc
+    należy do T z definicji T, a W3a ją odrzuca. Definicja T jest sprawdzona
+    wyczerpująco: program przeszedł przez wszystkie liczby nieparzyste < 232 z
+    segmentowym sitem Eratostenesa jako niezależną wyrocznią, zebrał zbiór złożonych
+    liczb, które przechodzą W1 i W2 (1937 liczb), a następnie drugi raz przetestował
+    wszystkie liczby naturalne < 232 algorytmem KASKADA względem sita: 0
+    rozbieżności (Sekcja 5). ∎
+
+
+4.5.2. Zakres 232 ≤ n < 264: dwa tryby
+
+Tryb F (szybki). Po W2 wykonywany jest test extra-strong Lucasa. Przypomnijmy
+definicję. Niech P ≥ 3 będzie najmniejszą liczbą całkowitą, dla której symbol Jacobiego (
+D
+   ) = −1 dla D = P2 − 4 (zakładamy, że n nie jest kwadratem; w kodzie szukamy tylko P
+ n
+≤ 1000, więc D < 106 i nie ma przepełnień; jeśli takiego P nie ma — czego nie
+zaobserwowaliśmy — algorytm przechodzi na tryb D), a Vk ciągiem V0 = 2, V1 = P, Vk+1
+= P Vk − Vk−1 i Uk = (2Vk+1 − P Vk)/D. Rozkładamy n + 1 = 2s d z d nieparzystym.
+Liczba n przechodzi test, jeżeli Ud ≡ 0 i Vd ≡ ± 2, albo V2r d ≡ 0 (mod n) dla pewnego 0 ≤
+r < s − 1. (Test ten jest opisany w literaturze w kontekście testów Frobeniusa [17];
+wariant „extra-strong” z Q = 1 jest też stosowany w implementacjach testu Baillie–PSW
+— nie sprawdzaliśmy pierwszeństwa autorstwa tej konkretnej parametryzacji i nie
+roszczymy go sobie.)
+
+
+  Lemat 4.7 (liczby pierwsze przechodzą extra-strong Lucasa). Jeżeli n = p jest
+                                        D
+  nieparzystą liczbą pierwszą, p ∤ D i ( ) = −1, to p przechodzi test extra-strong
+                                        p
+  Lucasa dla (P, Q) = (P, 1).
+
+
+
+    Dowód. Niech α, β = (P ± √D)/2 w ciele 𝔽p2; √D ∉ 𝔽p (bo D jest niereszta
+    kwadratowa), α + β = P, αβ = 1, Vk = αk + α−k, Uk = (αk − α−k)/(α − β).
+    Automorfizm Frobeniusa zamienia α i β: αp = β = α−1, więc αp+1 = 1. Niech γ = αd;
+               s                                                          j
+    wtedy γ2 = 1. Niech j0 będzie najmniejszym j ∈ {0,…,s} z γ2 = 1. Jeśli j0 ≤ 1, to γ2
+    = 1, więc γ = γ−1, czyli Ud = 0, a γ = ± 1 daje Vd = ± 2 — test zdany. Jeśli j0 ≥ 2, to
+           j −1
+    y = γ2 0       spełnia y2 = 1, y ≠ 1, więc y = −1 (w ciele) i dla r = j0 − 2 ∈ [0, s−2]
+               r+1                   r+1 d                       r       r        r       r+1d
+    mamy γ2          = −1, tzn. α2           = −1, skąd V2r d = α2 d + α−2 d = α−2 d(α2          + 1) =
+    0. ∎
+
+Implementacja (Montgomery): Vd i Vd+1 liczymy drabiną V2m = Vm2 − 2, V2m+1 = Vm
+Vm+1 − P, V2m+2 = Vm+12 − 2; warunek Ud = 0 jest równoważny 2 Vd+1 ≡ P Vd (z
+definicji U, bo D jest odwracalne modulo n). Jeden krok drabiny to dwa niezależne
+mnożenia (kwadrat jednej z liczb i iloczyn pary), więc ścieżka krytyczna to jedno
+mnożenie na bit; w wersji bezgałęziowej (wybór pary przez maskę) zmierzony koszt
+wynosi L = 359 ns, czyli 1,64 kosztu testu bazy 2, a nie ok. 3 razy tyle, jak sugerowałaby
+sama liczba mnożeń. Wersja z rozgałęzieniem na bicie wykładnika była w pomiarze
+pośrednim wolniejsza (ok. 800 zamiast 673 ns na liczbach pierwszych); jest to odwrotnie
+niż w teście bazy 2, a wniosek ten sam: decyduje to, co leży na ścieżce krytycznej.
+Klasyczny silny test Lucasa (ciągi U,V,Qk, trzy–pięć mnożeń na bit) kosztował w tej samej
+implementacji około 1000 ns.
+Status dokładności trybu F: nie mamy dowodu, że para „silny test bazy 2 + extra-strong
+Lucas” nie ma kontrprzykładu poniżej 264. Wiemy natomiast: (i) algorytm daje poprawną
+odpowiedź dla każdej liczby < 236 (Sekcja 5, wyczerpująco); (ii) zgadza się z testami
+MR12, MR7 i klasycznym BPSW na 2 · 108 losowych liczb 64-bitowych, pięciu oknach po
+227 kolejnych liczb przy granicach 232, 262, 263, 264 i na sześciu milionach złożonych o
+zadanej strukturze (Sekcja 5); (iii) dla pokrewnej wersji klasycznej (strong Lucas,
+parametry Method A*) literatura podaje wyczerpujące sprawdzenie wszystkich 118 968
+378 pseudopierwszych bazy 2 poniżej 264 [19] — co nie jest dowodem dla naszej
+parametryzacji. Poza 264 test nie jest deterministyczny w żadnym znanym sensie: dla
+ogólnego testu Baillie–PSW nie jest znany kontrprzykład, a rozważania heurystyczne
+sugerują, że nieskończenie wiele ich istnieje, dlatego nie rozszerzamy KASKADY F poza
+264 bez jawnego oznaczenia „prawdopodobnie pierwsza”.
+
+Tryb D (deterministyczny wg literatury). Zamiast Lucasa wykonujemy test Millera–
+Rabina z siedmioma bazami Sinclaira; dla n < 264 jest to zbiór uznany za
+deterministyczny [18, 11] (sprawdzony względem pełnej listy pseudopierwszych bazy 2
+poniżej 264 — nie przez nas). Koszt dla liczb pierwszych to siedem potęgowań, ok. 1490
+ns, czyli 2,5 raza więcej niż tryb F; dla złożonych (które prawie zawsze odpadają już w
+W1–W2) tryby nie różnią się.
+
+
+4.6. Własności algorytmu
+
+  Twierdzenie 4.8 (asymetria błędu). KASKADA nigdy nie odrzuca liczby pierwszej
+  (tryb F i D). Wynik „złożona” jest zawsze poprawny; wynik „pierwsza” jest poprawny
+  (i) bezwarunkowo dla n < 232 (Tw. 4.6), (ii) w trybie D dla n < 264 — o ile prawdziwy
+  jest cytowany wynik o siedmiu bazach (implementację trybu D sprawdziliśmy
+  wyczerpująco do 234, Sekcja 5.1), (iii) w trybie F — dla n < 236 bezwarunkowo
+  (Sekcja 5), a dla większych n bez dowodu.
+
+
+
+    Dowód. Odrzucenie przez W1 jest odrzuceniem przez znaleziony dzielnik (Lemat 4.2)
+    i dotyczy n ≠ pi. Odrzucenie przez W2 jest, z Lematu 4.5 (kontrapozycja),
+    świadectwem złożoności. Odrzucenie przez Lucasa jest, z Lematu 4.7, świadectwem
+                       D
+    złożoności (gdy ( ) = 0, to gcd(D, n) > 1 i, ponieważ 0 < D < 106 < 232 ≤ n, jest to
+                       n
+    dzielnik właściwy n; przypadek n ≤ D jest odesłany do trybu D). Odrzucenie przez
+    tablicę T i przez test kwadratu jest oczywiste. Kwestie „pierwsza” — jak w tezie. ∎
+
+Koszt: dla liczby pierwszej n ≥ 232 w trybie F to około 96 + 2 · 64 ≈ 224 mnożeń
+modularnych (zmierzone: 596 ns); dla n < 232 jedno potęgowanie (zmierzone: 42 ns na
+losowej liczbie nieparzystej 32-bitowej, z czego większość to odrzucone sito). Dla liczby
+złożonej koszt jest zdominowany przez W1 (średnio 17 testów podzielności dla k = 64, ∑j
+sj−1 = 17,04) i, gdy złożona nie ma małych dzielników, przez jedno W2.
+5. Eksperymenty: weryfikacja wyczerpująca,
+zgodność na 64 bitach i pomiary czasu
+
+Wszystkie liczby w tej sekcji pochodzą z plików w qa/evidence/ (wyniki programów work/
+src/primelab.c, work/exp/*.py, work/src/pocklington.py); tabele są generowane z tych
+plików skryptem work/src/mk05.py. Środowisko: AMD Ryzen 5 5600H (12 wątków),
+Linux, gcc 15.2 z -O2 -march=native; pomiary czasu — jeden wątek, najlepszy z kilku
+przebiegów, na maszynie bez innych zadań obliczeniowych w trakcie przebiegu.
+Odtworzenie: work/run_all_verification.sh (ok. 20 min), primelab bench, primelab
+depth.
+
+
+5.1. Weryfikacja wyczerpująca
+Program porównuje KASKADĘ z niezależną wyrocznią — segmentowym sitem
+Eratostenesa — dla każdej liczby całkowitej do zadanej granicy 2b. Najpierw (przebieg A)
+zbiera liczby złożone, które przeszły W1 i W2 (tablica T dla n < 232), a następnie
+(przebieg B) sprawdza całą kaskadę z tą tablicą.
+
+Tabela 5.1. Wyczerpująca weryfikacja KASKADY względem sita Eratostenesa.
+
+ zakres     liczby          silne                liczby          rozbieżności   rozbieżności
+            pierwsze        pseudopierwsze       pierwsze        tryb F–sito    tryb D–sito
+            (sito)          bazy 2 (złożone,     odrzucone
+                            nieparzyste)         przez W2
+
+ n < 232    203 280 221     2 314                0               0              0
+
+ n < 234    762 939 111     4 139                0               0              0
+
+ n < 236    2 874 398 515   7 396                0               0              nie
+ (tryb F)                                                                       sprawdzano
+
+
+Dla n < 232: liczba liczb pierwszych π(232) = 203 280 221 zgadza się ze znaną wartością,
+silnych pseudopierwszych bazy 2 jest 2 314, a tablica T (po odrzuceniu tych, które mają
+dzielnik pierwszy ≤ 313) ma 1 937 elementów. Powyżej 232 KASKADA (tryb F) opiera się
+na W1, W2 i Lucasie, więc przebieg do 236 jest wyczerpującym sprawdzeniem całej
+kaskady względem sita na wszystkich 64 424 509 440 liczbach z przedziału [232, 236). W
+przebiegu A sam silny test bazy 2 (bez sita) przepuścił w tym przedziale 5 082 liczb
+złożonych nieparzystych; w przebiegu B kaskada odrzuciła je wszystkie (razem z resztą
+liczb złożonych: 0 rozbieżności z sitem). Nie rozdzielamy tu, ile z nich odrzuciło sito W1, a
+ile test Lucasa — mierzony jest wynik całej kaskady. Tablica wyjątków wygenerowana w
+obu przebiegach jest identyczna (porównanie bajtowe). To jest dowód obliczeniowy
+poprawności trybu F na przedziale [0, 236) — i tylko na nim. Implementację trybu D
+(siedem baz Sinclaira) sprawdziliśmy tak samo wyczerpująco do 234 (0 rozbieżności); jej
+poprawność w całym zakresie 64-bitowym opiera się na cytowanym wyniku o siedmiu
+bazach, nie na naszym obliczeniu. Czasy przebiegów (12 wątków): do 232 — 26,8 + 18,7
+s, do 236 — 467,2 + 262,5 s (przebieg A + B).
+5.2. Zgodność w całym zakresie 64-bitowym (kontrola krzyżowa, nie
+dowód)
+Dla większych liczb nie mamy wyroczni o koszcie sita, więc porównujemy KASKADĘ (tryb
+F) z trzema niezależnymi testami: Millerem–Rabinem z 12 pierwszymi liczbami
+pierwszymi jako bazami (ten zestaw jest deterministyczny co najmniej do 3,18 · 1023, a
+więc w całym zakresie 64-bitowym [5]), Millerem–Rabinem z 7 bazami Sinclaira i
+klasycznym Baillie–PSW (strong Lucas). Zgodność oznacza, że wszystkie cztery dają ten
+sam wynik.
+
+    • 200 000 000 losowych nieparzystych liczb 64-bitowych (9 231 603
+      pierwszych): rozbieżności: 0.
+    • Pięć okien po 227 kolejnych liczb przy granicach, gdzie ukrywają się błędy
+      przepełnienia (Tabela 5.1a): rozbieżności: 0 we wszystkich.
+    • 6 001 883 liczb złożonych o zadanej strukturze — kwadraty liczb pierwszych,
+      iloczyny dwóch liczb pierwszych o losowych długościach bitowych, liczby
+      Carmichaela postaci Chernicka (6k+1)(12k+1)(18k+1): żadna nie została błędnie
+      zaakceptowana, rozbieżności: 0.
+    • Znane silne pseudopierwsze (m.in. 3 215 031 751, 2 152 302 898 747, 341 550 071
+      728 321, 3 825 123 056 546 413 051, które oszukują MR dla kilku pierwszych baz) są
+      odrzucane przez KASKADĘ (qa/evidence/selftest.txt).
+
+Tabela 5.1a. Okna po 227 = 134 217 728 kolejnych liczb całkowitych (KASKADA F, MR12, MR7 i BPSW
+musiały dać ten sam wynik dla każdej liczby).
+
+ pierwsza liczba okna                   liczby pierwsze w oknie              rozbieżności
+
+ 18 446 744 073 575 333 887             3 024 312                            0
+
+ 9 223 372 036 787 666 944              3 074 348                            0
+
+ 4 227 858 432                          6 052 241                            0
+
+ 4 611 686 018 360 279 040              3 124 681                            0
+
+ 18 446 744 069 347 475 456             3 025 633                            0
+
+
+Zgodność na próbce nie dowodzi, że kontrprzykład nie istnieje; zob. Sekcja 4.5.2 i 6.
+5.3. Pomiary czasu
+Tabela 5.2. Czas jednego testu pierwszości w ns (najlepszy z 3 przebiegów; 200 000 liczb na zbiór;
+jeden wątek). Pogrubiono najlepszy wynik w kolumnie.
+
+ algorytm                     losowe          liczby      półpierwsze     losowe         losowe
+                              nieparzyste     pierwsze    p q, p,q ≈      nieparzyste    nieparzyste
+                              64-bit          64-bit      232             32-bit         48-bit
+
+ Miller–Rabin, 7 baz, bez     287,9           1456,0      230,1           182,1          234,7
+ sita
+
+ Miller–Rabin, 7 baz +        133,7           1462,4      233,8           102,8          117,6
+ dzielenie przez 12 liczb
+ pierwszych
+
+ Miller–Rabin, 12 baz +       177,5           2448,9      235,8           147,2          162,4
+ dzielenie przez 12 liczb
+ pierwszych
+
+ Baillie–PSW (strong Lucas,   127,0           1385,5      224,4           87,8           108,2
+ dzielenie modularne) + 12
+ liczb
+
+ Baillie–PSW (strong Lucas,   117,6           1189,1      224,3           84,8           100,5
+ Montgomery) + 12 liczb
+
+ Baillie–PSW (extra-strong    91,9            585,6       225,4           61,0           75,8
+ Lucas) + 12 liczb
+
+ KASKADA (tryb F, k =         79,3            599,2       239,5           42,6           69,7
+ 64)
+
+ KASKADA tryb D (k = 64;      120,3           1492,8      240,2           43,1           111,5
+ 7 baz Sinclaira zamiast
+ Lucasa)
+
+
+Wnioski, wyłącznie z Tabeli 5.2 (iloraz = czas konkurenta / czas KASKADY):
+
+    • Względem Millera–Rabina z 7 bazami i wstępnym dzieleniem przez 12 liczb
+      pierwszych (konfiguracja spotykana w praktyce; nasza własna implementacja):
+      1,69 razy szybciej na losowych liczbach 64-bitowych, 2,44 razy na liczbach
+      pierwszych 64-bitowych, 2,41 razy na liczbach 32-bitowych, 1,69 razy na 48-
+      bitowych; 0,98 razy — brak zysku — na półpierwszych.
+    • Względem klasycznego Baillie–PSW (strong Lucas): 1,60; 2,31; 2,06; 1,55; 0,94
+      (kolejność kolumn jak wyżej, półpierwsze na końcu).
+    • Wkład poszczególnych elementów (porównanie z wariantem Baillie–PSW z extra-
+      strong Lucasem i tym samym dzieleniem przez 12 liczb): kaskada sita (W1) daje
+      1,16 razy na losowych 64-bitowych i 1,43 razy na 32-bitowych (tablica wyjątków
+      W3a); na liczbach pierwszych 0,98 razy, a na półpierwszych 0,94 — sito nie pomaga,
+      gdy wejście nie ma małych dzielników, i kosztuje kilka procent. Cały zysk
+      KASKADY na liczbach pierwszych bierze się z szybszego testu Lucasa (extra-
+      strong, drabina z dwoma niezależnymi mnożeniami na bit), a nie z sita.
+    • Tryb D (deterministyczny według cytowanego wyniku o siedmiu bazach; 7 baz
+      zamiast Lucasa) kosztuje 1492,8 ns na liczbach pierwszych 64-bitowych (2,49 razy
+      więcej niż tryb F), a na pozostałych zbiorach: 120,3, 240,2, 43,1 i 111,5 ns
+      (kolejność kolumn Tabeli 5.2) — dla liczb złożonych i 32-bitowych oba tryby są
+      praktycznie równe, bo pracę wykonują W1–W2 i tablica.
+     • Dzielenie próbne (dla porównania): 10009 ns na liczbę 32-bitową i 1584 µs na 48-
+       bitową.
+     • Nie porównywaliśmy się z zewnętrznymi bibliotekami (GMP [8], FLINT, PARI,
+       std::), bo środowisko nie dopuszcza instalacji; wszystkie warianty bazowe są
+       naszymi implementacjami na tej samej arytmetyce Montgomery'ego, co daje czyste
+       porównanie algorytmów, lecz nie jest porównaniem z produkcyjnym kodem
+       bibliotek.
+
+
+5.4. Głębokość sita: pomiar kontra model
+Parametry kalibracyjne zmierzone osobnymi mikrotestami: c = 0,250 ns (jeden test
+podzielności przez liczbę pierwszą, bez trafienia), C = 223,1 ns (inicjalizacja
+Montgomery'ego + test bazy 2 na liczbie 64-bitowej), R = C/c ≈ 893, L = 359,9 ns (extra-
+strong Lucas na liczbie pierwszej). Z Twierdzenia 4.3 optimum przypada na k* = 153.
+
+Tabela 5.3. Zależność kosztu (ns/liczbę) od głębokości sita k (liczba nieparzystych liczb pierwszych w
+W1). „Model” — wzór z Tw. 4.3 z trzema zmierzonymi stałymi, bez dopasowania.
+
+k     ostatnia     losowe 64-bit,          losowe 64-bit,         liczby pierwsze 64-     półpierwsze
+      p            pomiar                  model                  bit
+0     2            237,52                  239,49                 579,54                  219,17
+1     3            166,70                  165,38                 580,30                  220,02
+2     5            138,63                  135,80                 580,29                  220,22
+3     7            122,79                  118,94                 580,89                  220,75
+5     13           107,33                  102,76                 581,75                  221,66
+8     23           95,89                   90,44                  583,07                  223,18
+12    41           93,13                   82,50                  582,89                  222,73
+16    59           89,18                   77,73                  582,79                  221,91
+24    97           84,23                   72,23                  584,02                  223,27
+32    137          82,84                   69,06                  585,17                  224,30
+48    227          78,74                   65,60                  591,99                  230,92
+64    313          77,36                   63,73                  595,69                  234,68
+96    509          76,10                   61,98                  604,27                  243,00
+128 727            75,96                   61,35                  612,00                  250,85
+192 1171           76,98                   61,45                  628,40                  270,40
+256 1621           77,36                   62,34                  644,65                  283,21
+384 2659           80,89                   65,03                  676,94                  319,48
+512 3673           84,30                   68,21                  713,18                  351,23
+
+
+Zmierzone minimum dla losowych liczb leży w k = 128 (p = 727); krzywa jest płaska
+między k = 96 i k = 192 (różnice poniżej 1,5 %), zgodnie z przewidywaną wartością k* =
+153. Model (z dodanym stałym składnikiem π L dla W3) odtwarza kształt krzywej i
+przewiduje przyspieszenie E0/Ek* = 3,9 względem braku sita, a pomiar daje 3,13 (model
+zaniża koszt o stały narzut, który rozcieńcza ilorazy; zob. Sekcja 4.3). Dla wejść złożonych
+tylko z liczb pierwszych albo półpierwszych koszt rośnie monotonicznie z k, jak
+przewiduje uwaga o rozkładzie wejścia.
+Ablacja testu bazy 2. Wariant od lewej do prawej z podwajaniem: 307,8 ns (liczby
+pierwsze) i 310,5 ns (półpierwsze); wariant od prawej do lewej: 223,1 ns i 217,2 ns —
+czyli „oczywista” optymalizacja jest wolniejsza o 1,38 raza (Sekcja 4.4).
+
+
+5.5. Dowody Pocklingtona dla n > 264 (warstwa opcjonalna W4)
+Dla liczb większych niż 264 KASKADA F daje wynik „prawdopodobnie pierwsza”. Jeśli
+wymagana jest pewność, program work/src/pocklington.py próbuje znaleźć certyfikat
+Pocklingtona (rozkład części n − 1 metodą prób i Pollarda ρ, świadkowie aq), a niezależny
+weryfikator sprawdza go samymi potęgowaniami i NWD. Czynniki pierwsze q < 264 są
+akceptowane testem siedmiobazowym (wynik cytowany, tryb D), a czynniki ≥ 264 —
+rekurencyjnym certyfikatem. Wynik uruchomienia (qa/evidence/pocklington.txt):
+
+Tabela 5.4. Wynik uruchomienia pocklington.py (qa/evidence/pocklington.txt); F — rozkładana część
+n − 1.
+
+ liczba            bity   BPSW    wynik                        czynniki F
+
+ 2^61-1            61     tak     certyfikat zweryfikowany     2 · 3^2 · 5^2 · 7 · 11 · 13 · 31 · 41 ·
+ (Mersenne)                                                    61 · 151 · 331 · 1321
+
+ 2^89-1            89     tak     certyfikat zweryfikowany     2 · 3 · 5 · 17 · 23 · 89 · 353 · 397 ·
+ (Mersenne)                                                    683 · 2113 · 2931542417
+
+ 2^127-1           127    tak     certyfikat zweryfikowany     2 · 3^3 · 7^2 · 19 · 43 · 73 · 127 ·
+ (Mersenne)                                                    337 · 5419 · 92737 · 649657 ·
+                                                               77158673929
+
+ 2^64+13           65     tak     certyfikat zweryfikowany     2^2 · 7 · 658812288346769701
+
+ 10^30+57          100    tak     certyfikat zweryfikowany     2^3 · 3 · 79043 · 3998741 ·
+                                                               290240017 · 454197539
+
+ composite         128    nie     brak certyfikatu (liczba     —
+ 2^127+1                          złożona lub n−1
+                                  niedostatecznie rozłożone)
+
+ Carmichael 561    10     nie     brak certyfikatu (liczba     —
+                                  złożona lub n−1
+                                  niedostatecznie rozłożone)
+
+ Fermat F5 =       33     nie     brak certyfikatu (liczba     —
+ 641*6700417                      złożona lub n−1
+                                  niedostatecznie rozłożone)
+
+ 45*2^200+1        206    tak     certyfikat zweryfikowany     (3 prime factors, largest 3 bits)
+ (Proth-type)
+
+ 267*2^300+1       309    tak     certyfikat zweryfikowany     (3 prime factors, largest 7 bits)
+ (Proth-type)
+
+
+Certyfikat jest wystawiany tylko wtedy, gdy n − 1 daje się rozłożyć dostatecznie głęboko
+(F > √n) — dla liczb specjalnych (Mersenne'a, Proth'a, liczb z gładkim n − 1) zawsze, dla
+losowych liczb o kilkuset bitach zwykle nie; wtedy właściwym narzędziem są ECPP lub
+APR-CL (Sekcja 2), których nie implementowaliśmy. Test sabotażu: certyfikat 289 − 1 z
+podmienionym świadkiem lub zmienionym n nie przechodzi weryfikacji.
+6. Ocena nowości, ograniczenia i dalsze kierunki
+
+Zlecenie brzmiało: znaleźć nowy sposób testowania pierwszości, którego dokładność i
+szybkość biją istniejące rozwiązania. Ta sekcja odpowiada na to wprost i bez ozdobników:
+co jest nowe, co jest znane, czego nie wykazaliśmy.
+
+
+6.1. Co jest znane, a co nasze
+Tabela 6.1. Klasyfikacja wkładu. „Znane” — stosowane lub opisane w literaturze; „nasze” —
+wyprowadzone lub zmierzone w tej pracy, bez gwarancji, że nikt wcześniej tego nie opublikował.
+
+ element                                 status              uwagi
+
+ filtr ostatniej cyfry, koło mod         znane               Tw. 3.1, 3.3, 3.4 to wyprowadzenia
+ 30/210, reguły sum cyfr i bloków (3,                        znanych faktów; Tabela 3.1 i 3.2 —
+ 9, 11, 7·11·13)                                             obliczone.
+
+ granica reguł końcówkowych (Tw.         proste, nie         dowód przez chińskie twierdzenie o
+ 3.2): ostatnie k cyfr wykrywają tylko   znaleźliśmy         resztach; „oczywiste po zobaczeniu”,
+ dzielniki podstawy                      sformułowania       ale wprost odpowiada na pytanie
+                                                             zleceniodawcy.
+
+ generator reguł blokowych dla           nasze               poszczególne reguły są znane; pełna
+ każdej liczby pierwszej z minimalną     (systematyzacja)    charakteryzacja minimalnej długości
+ długością bloku (Tw. 3.6) i                                 bloku przez rząd ordp(b) i oszacowanie
+ oszacowanie rzadkości tanich reguł                          7K2 — nie szukaliśmy w literaturze
+ (Tw. 3.7)                                                   pierwszeństwa.
+
+ zbiór liczb pierwszych nie jest         znane (wynik),      wynik klasyczny w teorii automatów;
+ regularny (Tw. 3.9)                     dowód własny        podajemy samodzielny dowód.
+
+ multiplikatywny test podzielności       znane (technika)    sposób stosowany w kompilatorach do
+ (Lemat 4.2)                                                 dzielenia przez stałą; tu użyty jako
+                                                             warstwa sita.
+
+ reguła pk < C/c i dokładna postać       nasze (w tej        zasada „dzielenie próbne do progu
+ Ek − Ek−1 (Tw. 4.3)                     postaci)            kosztowego” jest praktyką; dokładne
+                                                             sformułowanie z dowodem
+                                                             unimodalności i granicą 1/sk* — nie
+                                                             znaleźliśmy go w tej formie.
+
+ Montgomery'ego bez nadmiaru dla         znane               wszystkie algorytmy są klasyczne;
+ n < 264 (Lemat 4.4), Miller–Rabin,                          implementacja własna.
+ BPSW, extra-strong Lucas
+
+ tablica wyjątków dla n < 232 (W3a)      znane w istocie     podobną ideę (jedna baza + tablica)
+                                                             opisują Forišek i Jančina [4]; nasza
+                                                             tablica (1937 elementów) jest
+                                                             wygenerowana i zweryfikowana
+                                                             wyczerpująco.
+
+ wyczerpujące sprawdzenie całej          nasze (wynik        nie wiemy, czy ta dokładna konfiguracja
+ kaskady (sito + MR bazy 2 + extra-      obliczeniowy)       była wcześniej sprawdzona; literatura
+ strong Lucas) względem sita                                 raportuje podobne sprawdzenie do 264
+ Eratostenesa na [0, 236)                                    dla strong Lucas z Method A* [19].
+
+ pomiar: potęgowanie od prawej jest      nasze (pomiar,      wniosek zależny od architektury; nie
+ szybsze od „optymalizacji z             jeden procesor)     uogólniamy.
+ podwajaniem” dla bazy 2 (1,38×)
+element                           status               uwagi
+
+certyfikaty Pocklingtona (W4)     znane                klasyczne kryterium (początek XX
+                                                       wieku); implementacja własna w
+                                                       Pythonie.
+
+
+
+6.2. Czy pobiliśmy obecne rozwiązania?
+Nie w sensie, w którym brzmi to w zleceniu. Konkretnie:
+
+  1. Asymptotyka. KASKADA nie zmienia złożoności obliczeniowej problemu PRIMES.
+     Dla ustalonej liczby baz testy Millera–Rabina i Baillie–PSW działają w czasie
+     wielomianowym, ale probabilistycznie lub heurystycznie; deterministyczny
+     wielomianowy algorytm AKS [10] (z ulepszeniami [16]), quasi-wielomianowy APR-
+     CL [7] oraz praktyczne ECPP z certyfikatem [9] (a dla liczb o szczególnej postaci
+     kryterium Pocklingtona) są znanymi drogami do bezwarunkowej pewności dla
+     dowolnych n. Nie wnosimy tu nic nowego.
+  2. Szybkość w zakresie 64-bitowym. Zmierzyliśmy przyspieszenie względem naszych
+     własnych implementacji klasycznych metod: 1,7× (losowe 64-bit) do 2,4× (liczby
+     pierwsze i 32-bit) względem Millera–Rabina z siedmioma bazami i wstępnym
+     dzieleniem, ale tylko 1,16× na losowych 64-bit względem Baillie–PSW z tym samym
+     testem Lucasa i brak zysku na liczbach pierwszych i półpierwszych względem niego.
+     Nie porównywaliśmy się z GMP, FLINT, PARI ani innym kodem produkcyjnym, więc
+     nie wiemy, czy któraś z tych bibliotek już teraz jest szybsza.
+  3. Dokładność. Wynik jest dokładny (bezwarunkowo) dla n < 232 (Tw. 4.6) i, jako
+     dowód obliczeniowy, dla trybu F w [0, 236). Dla 236 ≤ n < 264 tryb F opiera się na
+     niewyczerpanym dowodzie, a tryb D — na cytowanym wyniku o siedmiu bazach. Dla
+     n ≥ 264 wynik „pierwsza” jest probabilistyczny (poza certyfikatem Pocklingtona dla
+     liczb specjalnych).
+  4. Wzorce cyfrowe. Odpowiedź na pytanie wyjściowe jest negatywna co do
+     „rozstrzygnięcia”: istnieje nieskończenie wiele reguł odrzucania, ale żaden ich
+     skończony zbiór nie wystarcza (Tw. 3.8–3.9), a reguły końcówkowe dają tylko
+     podzielność przez 2 i 5 (Tw. 3.2). Najwięcej, co wzorce mogą zrobić, to tani prefiltr.
+
+
+6.3. Zagrożenia dla ważności wyników
+
+   • Jeden procesor i jeden kompilator. Wszystkie czasy zmierzono na jednym
+     procesorze (AMD Zen 3). Wniosek o ablacji testu bazy 2 (Sekcja 4.4) wyraźnie
+     zależy od opóźnień mnożenia i może się odwrócić na innych architekturach.
+   • Rozkład wejścia. Twierdzenie 4.3 jest dokładne dla liczb jednostajnych; zbiory
+     „liczby pierwsze” i „półpierwsze” pokazują najgorsze przypadki dla sita (narzut 3–7
+     %). Aplikacja, która testuje prawie wyłącznie liczby bez małych dzielników (np.
+     generowanie kluczy po wstępnym sicie), nie zyska nic z W1.
+   • Brak zewnętrznych punktów odniesienia. Patrz 6.2, punkt 2.
+   • Zakres dowodu trybu F. Zob. 6.2, punkt 3. Nie wolno cytować KASKADY F jako
+     deterministycznego testu dla całego zakresu 64-bitowego.
+   • Parametr D w Lucasie. Szukamy P ≤ 1000 (D < 106); jeśli nie znajdziemy P z
+     symbolem Jacobiego −1 (w przebiegach nie zaobserwowano), kod przechodzi na
+    deterministyczny test siedmiobazowy. Nie udowodniliśmy, że takie P zawsze istnieje,
+    ale to już nie wpływa na poprawność odpowiedzi.
+  • Brak recenzji. Praca nie przeszła recenzji zewnętrznej; wyniki twierdzeniowe
+    zostały sprawdzone przez autorów i (dla Tabel 3.1–3.3) niezależnym skryptem
+    drugiego autora.
+
+
+6.4. Dalsze kierunki
+
+  1. Dowód dla trybu F do 264. Najcenniejszy następny krok: sprawdzić test Lucasa na
+    wszystkich 118 968 378 silnych pseudopierwszych bazy 2 poniżej 264 z listy Feitsmy
+    (cytowanej w [19, 11]). To około 108 testów, kilka minut obliczeń, ale lista nie była
+    dostępna w środowisku. Pozytywny wynik uczyniłby tryb F deterministycznym w
+    całym zakresie 64-bitowym bez tablicy.
+  2. Jedna baza z funkcją mieszającą dla 264 [4] — zredukowałaby koszt liczby
+     pierwszej do jednego–dwóch potęgowań.
+  3. Zewnętrzne porównanie z GMP, FLINT i PARI/GP na tym samym procesorze.
+  4. Sito segmentowe i wektoryzacja (SIMD) dla poszukiwania liczb pierwszych w
+     przedziale, gdzie koszt sita można rozłożyć na wiele kandydatów.
+  5. ECPP/APR-CL jako warstwa dowodowa dla losowych liczb większych niż 264.
+Bibliografia
+
+  1. R. Solovay, V. Strassen, “A Fast Monte-Carlo Test for Primality,” SIAM Journal on Computing
+     6(1), 84–85 (1977), erratum 7(1), 118 (1978). doi:10.1137/0206006; erratum.
+
+  2. M. O. Rabin, “Probabilistic algorithm for testing primality,” Journal of Number Theory 12(1),
+     128–138 (1980). doi:10.1016/0022-314X(80)90084-0.
+
+  3. FLINT team, “Strong probable prime test,” https://flintlib.org/doc/algorithms/number-theory/
+     strong-probable-prime.html; “Primality proving: APRCL and ECPP,” https://flintlib.org/doc/
+     algorithms/number-theory/primality-proving.html; “Primality testing,” https://flintlib.org/doc/
+     fmpz/index.html (dostęp: 10.12.2026).
+
+  4. M. Forišek, J. Jančina, “Fast Primality Testing for Integers That Fit into a Machine Word,”
+     SOFSEM 2015: Student Research Forum Papers and Posters, CEUR Workshop Proceedings
+     1326, 20–27. PDF.
+
+  5. J. P. Sorenson, J. Webster, “Strong Pseudoprimes to Twelve Prime Bases,” Mathematics of
+     Computation 86 (2017), 985–1003. doi:10.1090/mcom/3134; preprint.
+
+  6. H. C. Pocklington, “The determination of the prime or composite nature of large numbers by
+     Fermat’s theorem,” Proceedings of the Cambridge Philosophical Society 18, 29–30 (1914–1916;
+     odczytano 9 marca 1914). Skany tomu. Do współczesnej implementacji: FLINT team, “Primality
+     proving: APRCL and ECPP,” https://flintlib.org/doc/algorithms/number-theory/primality-
+     proving.html.
+
+  7. L. M. Adleman, C. Pomerance, R. S. Rumely, “On Distinguishing Prime Numbers from Composite
+     Numbers,” Annals of Mathematics 117(1), 173–206 (1983). doi:10.2307/2006975.
+
+  8. GNU MP, “Prime Testing Algorithm,” dokumentacja biblioteki GMP, https://gmplib.org/manual/
+     Prime-Testing-Algorithm (dostęp: 10.12.2026).
+
+  9. A. O. L. Atkin, F. Morain, “Elliptic Curves and Primality Proving,” Mathematics of Computation
+     61(203), 29–68 (1993). doi:10.1090/S0025-5718-1993-1199989-X.
+
+ 10. M. Agrawal, N. Kayal, N. Saxena, “PRIMES is in P,” Annals of Mathematics 160(2), 781–793
+     (2004). doi:10.4007/annals.2004.160.781.
+
+ 11. FLINT team, “Primality testing for word-size integers,” dokumentacja FLINT, https://
+     fredrikj.net/fdoc/html/algorithms/number-theory/primality-word.html (dostęp: 10.12.2026); opis
+     tablicowego testu deterministycznego dla słów maszynowych i weryfikacji względem tabel
+     pseudopierwszych Feitsmy–Galway.
+
+ 12. G. L. Miller, “Riemann’s hypothesis and tests for primality,” Journal of Computer and System
+     Sciences 13(3), 300–317 (1976). doi:10.1016/S0022-0000(76)80043-8.
+
+ 13. R. Baillie, S. S. Wagstaff, Jr., “Lucas Pseudoprimes,” Mathematics of Computation 35(152),
+     1391–1417 (1980). doi:10.1090/S0025-5718-1980-0583518-6.
+
+ 14. C. Pomerance, J. L. Selfridge, S. S. Wagstaff, Jr., “The Pseudoprimes to 25 · 109,” Mathematics of
+     Computation 35(151), 1003–1026 (1980). doi:10.1090/S0025-5718-1980-0572872-7.
+
+ 15. W. R. Alford, A. Granville, C. Pomerance, “There are infinitely many Carmichael numbers,”
+     Annals of Mathematics 139(3), 703–722 (1994). doi:10.2307/2118576.
+
+ 16. H. W. Lenstra, Jr., C. Pomerance, “Primality testing with Gaussian periods,” Journal of the
+     European Mathematical Society 21, 1229–1269 (2019). doi:10.4171/JEMS/861.
+
+ 17. J. Grantham, “Frobenius pseudoprimes,” Mathematics of Computation 70(234), 873–891 (2001).
+     doi:10.1090/S0025-5718-00-01197-2.
+18. J. Sinclair, zgłoszenie zbioru baz silnego testu pierwszości Millera–Rabina dla zakresu do co
+    najmniej 264, zestawienie rekordów, https://miller-rabin.appspot.com/ (odczyt: 10.12.2026).
+    Zestawienie wskazuje także zależność wyników od tabel pseudopierwszych Feitsmy–Galway.
+
+19. R. Baillie, A. Fiori, S. S. Wagstaff, Jr., “Strengthening the Baillie-PSW primality test,”
+    Mathematics of Computation 90(330), 1931–1955 (2021). doi:10.1090/mcom/3616;
+    arXiv:2006.14425.
+
+20. D. H. Lehmer, “On Lucas’s Test for the Primality of Mersenne’s Numbers,” Journal of the London
+    Mathematical Society s1-10(2), 162–165 (1935). doi:10.1112/jlms/s1-10.2.162.
+
+21. F. Mertens, “Ueber einige asymptotische Gesetze der Zahlentheorie,” Journal für die reine und
+    angewandte Mathematik 77, 289–338 (1874). Bibliographic record and scan.
+Dodatek A. Tablica wyjątków T i materiały do
+odtworzenia
+
+A.1. Tablica T (1937 liczb)
+Wszystkie złożone liczby nieparzyste n < 232, które nie mają dzielnika pierwszego ≤ 313 i
+są silnymi pseudopierwszymi bazy 2 (warstwa W3a, Sekcja 4.5.1). Wygenerowana
+programem primelab verify 32 i porównana bajt po bajcie z tablicą z przebiegu do 236.
+Suma SHA-256 pliku binarnego work/exp/exc32.bin (1937 liczb 32-bitowych, little-
+endian): b389bcc2d90fa2154f1cccbeaae1d0db58107f12d2e727c71e14caa8f786423c.
+Najmniejszy element: 514447, największy: 4278305651.
+
+     514447      580337      741751      838861      873181      916327      983401     1082401     1194649
+
+    1207361     1251949     1252697     1302451     1325843     1357441     1373653     1441091     1493857
+
+    1507963     1509709     1530787     1678541     1730977     1811573     1876393     1969417     1987021
+
+    2081713     2181961     2205967     2264369     2269093     2284453     2304167     2387797     2510569
+
+    2746477     2748023     2757241     2811271     2976487     3090091     3116107     3125281     3375041
+
+    3400013     3539101     3898129     4181921     4188889     4360621     4469471     4513841     4863127
+
+    5016191     5044033     5173169     5173601     5256091     5489641     5590621     5672041     5919187
+
+    6140161     6226193     6233977     6334351     6368689     6386993     6787327     6952037     7306261
+
+    7306561     7462001     7674967     7759937     7820201     7883731     8036033     8095447     8534233
+
+    8725753     9006401     9056501     9073513     9371251     9564169     9567673     9729301     9863461
+
+   10323769    10386241    10425511    10610063    10712857    10763653    10974881    11335501    11541307
+
+   11585293    12263131    12327121    13057787    13338371    13446253    13635289    13694761    13747361
+
+   14179537    14324473    14709241    14794081    15101893    15139199    15188557    15479777    15802681
+
+   15976747    15978007    16070429    16132321    16324001    16360381    16705021    16773121    16822081
+
+   16853077    16879501    17116837    17134043    17208601    17327773    17375249    18073817    18366937
+
+   18443701    18454921    18535177    18653353    18740971    19328653    19404139    19471033    19607561
+
+   20261251    20417311    20647621    21303343    21306157    21359521    21400481    21623659    22087477
+
+   22591301    22669501    22953673    23464033    23577497    23734901    23828017    23872213    23963869
+
+   25080101    25326001    25629913    26377921    26821601    26877421    27108397    27219697    27271151
+
+   27279409    27331921    27380831    27392041    27509653    27664033    27798461    27808463    28325881
+
+   28527049    28572961    29214541    29581501    30185569    30219757    30295141    30388753    30662497
+
+   30740417    30881551    30894307    31166803    31436123    33627301    33704101    34003061    34856167
+
+   35576599    35820937    35851037    36307981    36919681    37109467    37439201    38010307    38118763
+
+   38210323    39465091    39655153    40629601    40782589    40827473    40987201    41121433    41604109
+
+   41642681    41662297    41840809    42485119    42623017    42984589    43363601    43661257    44314129
+
+   45100177    45414433    45819541    46325029    46517857    46679761    47220367    47903701    47918581
+
+   48191653    48269761    48316969    48448661    48551161    49303801    49411801    50155733    51129781
+
+   51302353    51500521    52072021    52119289    52204237    53656021    53675623    54029741    54449431
+
+   55109401    55318957    55729957    56420033    58422409    58449847    58509977    59631211    59840537
+
+   59913157    60352921    60547831    60566431    60581401    60696661    60738257    61201009    61219789
+
+   61832377    63001801    63065281    63167743    63318169    63346999    63388033    64605041    65254393
+
+   65301013    65359477    66096253    67194401    67642513    68102641    68165761    68512867    69030901
+
+   69128641    69176647    69228967    69231061    69485281    69885649    70149631    70593931    70728121
+
+   72498253    72543547    73562833    73645001    74411131    74927161    75140137    75565873    76725091
+
+   76745101    77533123    77812153    77817979    78939089    79398901    79417801    79786523    80375707
+
+   80556337    80687881    81433591    82870517    83204801    84421081    84487457    84998503    85519337
+
+   86027329    86999837    87499651    87694261    88368853    89308771    91433281    93431521    93541537
+
+   94502701    95451361    95452781    96618397    96904081    96925921    97496449    97796953    97863529
+
+   97924217    99115297    99486889    99789673   100463443   100618933   100943201   101270251   101276579
+
+  102004421   102678031   102690677   104078857   105305443   105919633   106485121   106743073   107543333
+
+  108596953   109437751   110139499   110312773   110717861   111654401   112402981   112828801   114305441
+
+  114701341   115174681   115804501   115873801   116090081   116617289   117987841   119204809   119558011
+
+  120517021   121472359   122166307   123671671   123987793   124145473   126132553   127050067   128079409
+
+  128124151   128665319   128987429   129256273   131567929   132332201   132338881   132575071   133216381
+
+  133467517   134696801   134767153   135263269   135308881   135969401   136043641   136661201   137415821
+
+  137763037   138030721   139487041   143168581   145348529   146156617   146884393   147028001   147287141
+
+  148109473   148910653   149389633   150960239   150988753   151533377   152716537   153754873   153928133
+
+  154287451   156114061   156532799   157069189   157405249   157725829   158068153   158192317   158397247
+
+  158496911   158895281   160348189   160491329   160587841   160672201   161304001   162026869   162067441
+
+  162690481   165224321   165938653   166082309   166827943   167579497   167692141   167881121   168566501
+
+  169655641   170782921   172116181   174479729   176030977   176597821   177927641   177951973   179285137
+
+  179820257   180497633   180703451   181285537   181542601   181647497   182383111   183677341   184411567
+
+  186183469   187667969   187761241   189714193   189738361   190382161   190913297   191233813   191981609
+
+  192346153   192857761   193330237   193949641   194556451   196035001   196049701   198982759   199674721
+
+  200143351   202130197   203505697   204582457   205057561   206304961   206504033   206529737   207008569
+
+  207030541   207477001   207618781   208051201   208969223   210842113   213035761   214858717   215436241
+
+  217875571   218642029   218947121   220531501   220883521   221368153   222630193   223449463   223625851
+
+  223782263   225853633   226359547   226450297   227444101   227475481   228652201   229589413   230357761
+
+  231383461   232771501   235426913   235928071   237791143   238001653   240068041   240785047   242650717
+
+  244883981   245006623   245950561   246099317   246282511   246434761   247318957   247416101   250958401
+
+  251663837   252853921   253610281   253893397   255416897   257590661   258020473   258043229   259765747
+
+  260156101   260518801   260963389   261703417   262979501   264269449   265020001   270525737   271272569
+
+  271763467   271950829   273480637   274919401   275619961   276131137   276638321   280885153   282471853
+
+  282769771   284166877   284301751   284736091   284834299   287449091   288099001   288117721   288735277
+
+  290643601   290953921   292902481   293847721   295419097   298212601   301413001   302635351   307694323
+
+ 310978027    311177213    311411629    311655829    311671361    312408113    312614021    314184487    315034513
+
+ 315351521    317365933    317796119    319440769    319726177    320326003    321324589    322469701    322941881
+
+ 324477697    325546873    326266051    326405713    326695141    327398009    328302901    329153653    331658081
+
+ 331934989    337135501    337420679    337665901    338125537    338458807    339492169    341958121    341994131
+
+ 343017529    344201441    344255551    344776301    346080391    348989101    349752913    350031973    351058753
+
+ 352802803    356836819    357872971    358416577    359394751    359727073    360145633    360787771    361312337
+
+ 363170837    365077373    366487201    367559501    369667561    371011801    371611153    372167101    373533617
+
+ 373669453    373906513    374988661    376957153    377192353    377334497    377806687    377869031    385319089
+
+ 390612221    392679737    393611653    394723177    399156661    399302581    403095967    405782623    407889161
+
+ 410613809    410680357    412836689    413429801    414216461    414368641    415204501    415476343    417779909
+
+ 418044563    418226581    418616161    418617281    418667401    419184481    421942951    422928101    423465001
+
+ 424411501    425967301    426770437    426783811    428180191    429135841    429509837    430046857    430646401
+
+ 430733701    435016187    435993301    437462101    437866087    439309261    441650591    441758461    442050577
+
+ 442181291    446414621    450807481    450866021    453366029    453967739    455198563    460251733    461151121
+
+ 461272267    462587329    462639409    464012033    466290949    466758181    467100937    470268137    470644021
+
+ 471535373    473581057    478614067    480668347    482488393    483029821    486902929    487896601    488585521
+
+ 489994201    493108481    494288677    495909871    496560349    497148599    497285713    498662561    500747293
+
+ 501172241    504870241    505473263    505532773    505798213    506349421    507142567    508606771    509302873
+
+ 509551201    510925609    511215521    511611673    514738981    516764063    517662001    518216201    518548801
+
+ 522758233    523756711    528220117    531681281    533429881    534782293    535252867    535428577    536114197
+
+ 536342419    540621181    540654409    540680141    544861633    545550433    546117301    546322201    548989561
+
+ 550132741    550230409    550635373    550853137    551313001    553027201    554487121    554599051    555321007
+
+ 556069849    556095433    556114609    558235109    558900821    561448487    562367821    564298489    564689381
+
+ 565664761    567358513    568902001    570941881    572123521    572228929    572567353    572936869    576724219
+
+ 577352641    577613261    579956653    581618143    582799951    585261637    586706821    587343541    588049001
+
+ 592467451    592468777    593682169    593728489    597537361    599135767    600893921    601606487    602379181
+
+ 609361567    609813781    611770513    611812321    613849601    615361183    616280897    617087701    619239457
+
+ 620544961    620755537    621769669    626717471    627886657    628868467    629134081    630811513    631767943
+
+ 631974613    633289807    635155291    635291077    635319361    636337073    636936697    638837761    639807781
+
+ 640650931    640977373    643036321    643552909    644457551    644731357    645556481    651151801    651514753
+
+ 653260633    660095641    660754117    661122881    661207177    662134201    663760681    672103001    673778827
+
+ 676359391    678481693    680983817    681124207    682528687    687741401    693456521    696998251    698192041
+
+ 698819711    702683101    705303457    705351583    707691601    709409993    710721001    714490481    717096641
+
+ 717653129    717831211    722955773    724160251    724969087    725508241    731276521    732805681    740988151
+
+ 741214237    742017181    745493761    745745461    746331041    747406801    750632137    751705597    753233717
+
+ 753574537    753594001    756205633    756271909    758581651    758687581    758901701    759252367    763907741
+
+ 764033999    764240611    765378241    766823797    770909107    770937931    771337891    773131927    773807401
+
+ 775368901    775896181    776443769    777218989    781471001    782823281    784450393    784777393    784783477
+
+ 787085857    787209277    788046901    790453049    791118043    794201333    796072003    796200901    796560703
+
+ 797834017    799630753    799898833    799916101    801093011    801227269    801866647    805771501    809790881
+
+ 811607777    811730923    816024161    816215401    819466201    822018961    826004467    830664451    832048447
+
+ 839268139    839280691    839908217    840749761    841217653    842785841    842824981    843161887    844545271
+
+ 846961321    848090377    849548671    854094781    862678081    867022747    867110501    867638201    868691401
+
+ 870985223    871157233    878940833    879995689    880870513    880922657    883276549    884304037    888868441
+
+ 893692819    894264337    899019353    900736411    902566501    903108821    903390643    905040953    907378669
+
+ 907670501    910202509    914906539    921858631    923437213    926756881    927106561    929159941    932148253
+
+ 936421141    938376181    946034057    947878081    949317217    949697233    952893881    954924013    958131157
+
+ 960946321    962489557    962523169    965501857    967266451    967287751    968283247    970586713    974113601
+
+ 974471243    977483449    979363153    980056507    981484561    994133479    995586373    998590601    998596741
+
+ 999828727   1005833971   1006800829   1008839999   1009025263   1009140161   1011319501   1011333061   1011570457
+
+1011909271   1012438391   1013833153   1020515761   1022336611   1027744453   1028494429   1040234231   1054999441
+
+1056121453   1057426651   1065602281   1069388497   1070941987   1072898711   1078467589   1084241341   1084444481
+
+1094042321   1097416321   1098743563   1100624857   1102573501   1104194521   1105038871   1106529761   1106595493
+
+1108135381   1109304913   1110582947   1111205873   1111939201   1112671603   1116379301   1117202557   1117828001
+
+1117890019   1119412321   1120981021   1121176981   1123406047   1123625501   1124396521   1130933429   1134367777
+
+1140573601   1147434289   1151670001   1153164097   1154987209   1156761911   1157839381   1160844821   1163227759
+
+1165717129   1166598217   1168221121   1168256953   1180970407   1181566219   1183338241   1184554801   1186325981
+
+1187235193   1191153937   1192314817   1192903531   1193557093   1196852273   1202142061   1204205449   1205772499
+
+1209998077   1210653541   1213619761   1217823517   1217924159   1221127013   1222861271   1223531677   1223941657
+
+1226855293   1229491063   1229751667   1230446653   1232445677   1235188597   1236313501   1236442421   1238825569
+
+1242171349   1254277909   1255665613   1265477791   1270489621   1270667353   1272866167   1282568741   1286298263
+
+1296613501   1297443913   1301926081   1302745481   1307823661   1308998741   1309983901   1310329567   1312573123
+
+1313396221   1318717531   1319992181   1320793813   1321058213   1323668917   1325172421   1325329297   1328256247
+
+1331973329   1344597577   1344975721   1345514101   1350685001   1352453257   1356328121   1357459183   1362463807
+
+1362515701   1366608377   1368769681   1375322101   1378646179   1383283129   1385656829   1386705433   1391890033
+
+1394640941   1397357851   1398883201   1400859847   1404008369   1404253369   1406826241   1409372779   1414154827
+
+1414529533   1421475031   1424503849   1425860101   1426319563   1427771089   1438648993   1440922891   1441678411
+
+1442945689   1443388481   1446818651   1448921633   1454282449   1456527461   1457378449   1461307717   1463065501
+
+1463178817   1464568381   1465908193   1465945417   1468824787   1469960377   1470080501   1470650851   1481626513
+
+1485061471   1486564301   1493114149   1495190699   1497965713   1499971457   1499989177   1500142001   1502171117
+
+1502403121   1503240559   1503705601   1504832033   1509156013   1515175087   1517039371   1518290707   1521221473
+
+1526732803   1529648231   1529819971   1530495289   1532419099   1532569681   1532755369   1534063081   1535020133
+
+1536251047   1537433899   1537641691   1538012449   1539583921   1541955409   1545019813   1545177581   1546106773
+
+1546508057   1547140841   1547712601   1554270481   1565893201   1566594551   1567830241   1568916311   1574362441
+
+1577983489   1578009401   1581576641   1582783777   1583230241   1586436193   1593706201   1603765021   1603810561
+
+1603994701   1609916491   1614508267   1617795181   1617921667   1620646177   1630062253   1631314609   1633044241
+
+1637434657   1637930893   1638294661   1639846391   1641971701   1644637051   1647225529   1649430889   1650265549
+
+1650682153   1656229921   1661202113   1668037621   1671603667   1672125131   1675978193   1679130641   1685433413
+
+1686001861   1692605041   1695158921   1700250049   1709909293   1714322377   1716774481   1718013133   1721061497
+
+1721986313   1731048937   1734059291   1735071913   1740214841   1743166441   1746721681   1760014561   1769267761
+
+1770236893   1773582977   1776820033   1779649381   1785843547   1787934881   1790023861   1791426787   1792442737
+
+1792588813   1794814103   1802510669   1803768091   1804906517   1805947313   1809888967   1816408273   1819829749
+
+1835114401   1844028961   1846171781   1850233897   1850598961   1854940231   1856689453   1860373241   1862880401
+
+1873177693   1878691753   1879111697   1879775501   1894909141   1894955311   1899081757   1905958891   1909566073
+
+1910134309   1911197947   1912950241   1914303841   1917397637   1920301951   1921309633   1922092567   1922687293
+
+1923224689   1923311317   1923845801   1928903971   1930534453   1930915169   1934350351   1938264241   1950987193
+
+1957705177   1959659857   1960708261   1965007601   1968002149   1970065681   1988965861   1991063449   1995830761
+
+1996231189   1996339649   1997844157   1999053601   2007646961   2013554869   2016481477   2017021333   2017509601
+
+2021392369   2021884343   2028812399   2029830409   2036224321   2050617713   2055634561   2057835781   2062612033
+
+2068867841   2076192007   2081039297   2081551753   2082146617   2086645009   2093300401   2095627153   2096046457
+
+ 2100292841   2101744837   2104994449   2107148761   2114643217   2115769633   2116483027   2116541221   2117031263
+
+ 2117555641   2118621097   2120096161   2123601751   2124691213   2127197489   2129304997   2131811501   2140771609
+
+ 2141340833   2144961253   2147418113   2152627801   2155416251   2172155819   2173540951   2173579801   2175126601
+
+ 2175406201   2177645557   2185362233   2187717761   2200115713   2201924341   2202205897   2203649197   2206095589
+
+ 2210578759   2213431729   2216960929   2217879901   2229468697   2231332357   2241880033   2241982009   2246762899
+
+ 2251732033   2256748777   2256751837   2262861901   2269307587   2274584089   2283289681   2284416181   2289251669
+
+ 2290910257   2292068143   2296995121   2300795353   2309241601   2311558021   2311575001   2315137261   2320527613
+
+ 2324867399   2330569541   2331181621   2335341601   2338157597   2340460487   2345907961   2347597981   2352371251
+
+ 2354453561   2355230749   2355622721   2355735089   2370928337   2372976563   2375415841   2381782597   2382678101
+
+ 2385574201   2394311233   2398393661   2411128441   2412172153   2413973071   2428648967   2430697513   2431144801
+
+ 2432761633   2432860273   2433791593   2434974433   2435091221   2437907779   2438778413   2443708961   2448039497
+
+ 2471205361   2473120961   2473189441   2474676949   2476283239   2477814193   2478643907   2480147521   2482435981
+
+ 2482682131   2484408301   2488420801   2492480233   2494660033   2495834329   2499327041   2501012599   2502525637
+
+ 2506733189   2507121037   2508178843   2513230891   2519297089   2526566041   2528291341   2530351561   2532630787
+
+ 2533465661   2533797017   2537105761   2539406281   2541660367   2542479481   2545934077   2550780277   2555391481
+
+ 2561945401   2565186137   2571180247   2575060949   2582952769   2584460701   2588582089   2597294701   2602343521
+
+ 2604803701   2611122229   2611461529   2617563031   2621080741   2621977627   2625903601   2626783921   2627284987
+
+ 2632605049   2634284801   2634804481   2634820813   2639099233   2642159809   2642582251   2646751249   2649907201
+
+ 2651507713   2656494271   2658696301   2668469431   2672605657   2672651521   2681041843   2682823681   2683742491
+
+ 2684284441   2687655169   2688124001   2693739751   2695115473   2700818017   2700891839   2701878941   2704957909
+
+ 2706863833   2707661501   2716157989   2716275007   2717428033   2721721939   2725357249   2736316301   2738184697
+
+ 2753333227   2759392633   2765323397   2766006253   2767672189   2769080161   2769602333   2777887297   2778304273
+
+ 2781117721   2800352011   2809635901   2823570433   2824256377   2824804693   2828205397   2832743713   2837917633
+
+ 2840634109   2840871041   2847894377   2848466281   2848722131   2855512909   2866005139   2866527841   2871536561
+
+ 2872948321   2874382853   2877769501   2881429741   2882370481   2885594497   2890316801   2890414873   2895004927
+
+ 2899294889   2903776129   2916247819   2918295451   2920691161   2929106753   2930831641   2931708097   2932327549
+
+ 2936227603   2936958181   2941343633   2944555681   2945208001   2951136343   2956724317   2957320351   2965700233
+
+ 2968206601   2974506841   2986025677   2993462713   2994098281   2994415201   2998202353   3004443679   3014101261
+
+ 3015502181   3016957381   3018147217   3018576689   3025350343   3028586471   3035375047   3036079729   3037295801
+
+ 3037781251   3038880473   3039681457   3041984353   3050190163   3056100623   3057886591   3058670677   3059397793
+
+ 3063685633   3065998717   3082054697   3083053387   3083537689   3083884651   3094763851   3103800701   3114125071
+
+ 3120445697   3122287981   3133899409   3150972917   3156599161   3156643141   3166504273   3172658653   3175204531
+
+ 3175255717   3181356263   3182606857   3187035113   3187421077   3187939921   3197565001   3197911001   3199164901
+
+ 3207297773   3208902491   3219808411   3222693421   3227082823   3227209057   3237992101   3242533897   3248236309
+
+ 3250348417   3252148621   3257334541   3258647809   3261114601   3263097641   3263626957   3265122451   3267417677
+
+ 3274264033   3275671969   3278640289   3282974857   3287174129   3295362727   3296403601   3299246833   3302322241
+
+ 3305829073   3306686659   3306957593   3312536569   3315139717   3320669437   3323590463   3323829169   3328354801
+
+ 3334350781   3340214413   3344191241   3346172189   3349218881   3352091557   3355382857   3369139201   3371024521
+
+ 3371693063   3381052177   3385842877   3386603221   3387487351   3389030261   3395091311   3399205591   3402234749
+
+ 3407772817   3407952169   3408135121   3411829693   3415379701   3415832137   3417522841   3420143941   3423580481
+
+ 3427050673   3428133103   3429982081   3430804297   3432695921   3433458073   3434575327   3443704261   3449768513
+
+ 3450717901   3458257741   3464236901   3466158361   3470716657   3482161261   3492883081   3504132113   3512291021
+
+ 3513604657   3519318721   3524086333   3525088961   3529119361   3529864391   3533662129   3533856913   3538213381
+
+ 3542303047   3548378341   3552158521   3553567057   3557646401   3562963973   3563340457   3566428301   3574891757
+
+ 3583249921   3583604161   3586833253   3587553971   3590409439   3594110081   3596491907   3596815169   3605151241
+
+ 3612298321   3614770573   3628526287   3630596257   3651572609   3662387977   3662503093   3663084541   3672754633
+
+ 3679657997   3685775741   3692307161   3695628133   3697278427   3700801861   3705582073   3708123301   3708905341
+
+ 3709626961   3712887289   3713287801   3723699373   3725016749   3729097633   3733761739   3746101189   3749383681
+
+ 3751782737   3754680403   3756668401   3760622689   3762110881   3767640601   3798040471   3798626833   3800084401
+
+ 3805699501   3807308269   3807749821   3809018947   3813919453   3817706621   3827035237   3846174151   3846532801
+
+ 3847106803   3852800033   3865604023   3867183937   3874471147   3874523017   3875096893   3886515361   3887423437
+
+ 3891892421   3894053311   3897241129   3897869201   3900327241   3903711841   3905533721   3907577521   3907752241
+
+ 3914880337   3914923211   3918227437   3922321561   3926912669   3935864017   3947383201   3953408801   3958930441
+
+ 3959578801   3966350203   3979485931   3987528793   3987960913   3991124341   3997536427   4005660961   4011996871
+
+ 4015548769   4034969401   4034993269   4036395581   4042538497   4044601751   4048493983   4058433931   4060942381
+
+ 4061009971   4064633821   4067039461   4071644893   4079665633   4079682361   4083376067   4098258707   4100934241
+
+ 4103745689   4108970251   4109461709   4110320663   4113013141   4115891893   4117058221   4117447441   4121286907
+
+ 4139015987   4155375349   4157008813   4166032873   4183664101   4186561633   4187360341   4191864013   4192060699
+
+ 4195843037   4196323561   4204344601   4206006229   4206295433   4212105409   4218900001   4232966251   4234224601
+
+ 4237212061   4244022301   4244663651   4247990917   4250920459   4251904273   4255695013   4271267333   4275011401
+
+ 4277526901   4278305651
+
+
+
+
+A.2. Pliki i polecenia
+Tabela A.1. Materiały towarzyszące (w katalogu roboczym projektu).
+
+ plik                                    zawartość
+
+ work/src/primelab.h,                    wszystkie algorytmy (KASKADA, MR, BPSW, Lucas), weryfikacja
+ primelab.c                              wyczerpująca, kontrole krzyżowe, benchmarki
+
+ work/src/pocklington.py                 warstwa W4: certyfikaty Pocklingtona z rekurencją i niezależny
+                                         weryfikator
+
+ work/exp/patterns.py,                   tabele i kontrole z Sekcji 3
+ limbs.py
+
+ work/                                   pełne odtworzenie dowodów obliczeniowych (ok. 20 min, 12 wątków)
+ run_all_verification.sh
+plik                        zawartość
+
+qa/evidence/*.txt           surowe wyniki: verify32, verify36, scan64, bench, depth, patterns,
+                            limbs, pocklington, selftest
+
+
+
+gcc -O2 -march=native -fopenmp -o work/bin/primelab work/src/primelab.c -lm
+
+work/bin/primelab selftest        # zgodnosc testow z dzieleniem probnym, n < 3e6
+
+work/bin/primelab verify 32 work/exp/exc32.bin   # wyczerpujaco do 2^32, tworzy T
+
+work/bin/primelab verify 36 work/exp/exc32_chk.bin
+
+work/bin/primelab scan64          # kontrole krzyzowe 64-bit
+
+work/bin/primelab bench 200000    # Tabela 5.2
+
+work/bin/primelab depth 200000    # Tabela 5.3 i kalibracja modelu
+
+python3 work/src/pocklington.py   # certyfikaty Pocklingtona
+

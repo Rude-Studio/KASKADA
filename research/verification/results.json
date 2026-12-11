@@ -1,0 +1,14 @@
+{
+  "rows": 31894014,
+  "last": "18446744066047760377",
+  "below_2_32": 2314,
+  "exception_table_entries": 1937,
+  "high_lucas_inputs": 31664995,
+  "high_square_inputs": 0,
+  "high_lucas_fallback": 0,
+  "accepted_f": 0,
+  "accepted_d": 0,
+  "reference_errors": 0,
+  "arithmetic_trials": 250000,
+  "boundary_and_square_checks": true
+}

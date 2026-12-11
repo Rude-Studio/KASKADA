@@ -1,0 +1,44 @@
+<section id="s07">
+<h1>7. A reassessment of KASKADA</h1>
+<p>This section replaces the assessment from release 2. We answer the questions posed for release 3, solely on the basis of the results from Sections 5–6. The outcome is largely negative, and we present it as such.</p>
+
+<h2>7.1. When does KASKADA have a real advantage, and when are the libraries faster?</h2>
+<ul>
+<li><b>Against the current FLINT — never in our measurements.</b> FLINT {{v_flint_nat}} compiled natively is faster than both modes of KASKADA on all eight sets (ratio {{b6_nat_F_min}}–{{b6_nat_F_max}} for F, {{b6_nat_D_min}}–{{b6_nat_D_max}} for D). For 64-bit primality testing, FLINT <code>n_is_prime</code> is the right choice wherever it can be used.</li>
+<li><b>Against FLINT {{v_flint_dist}} from the distribution package — partly.</b> Mode F is faster on seven sets ({{b6_dist_F_lo}}–{{b6_dist_F_hi}}×), mode D only on semiprimes ({{b6_dist_semi_D}}×) and 32-bit primes ({{b6_dist_p32_D}}×). This advantage depends mainly on the library version (Section 6.5), not on a property of the algorithm, and it disappears after updating FLINT.</li>
+<li><b>Against GMP and PARI — always, but this comparison does not measure the algorithm's quality.</b> KASKADA F is {{b6_F_other_min}}–{{b6_F_other_max}}× faster than <code>mpz_probab_prime_p</code> and <code>ispseudoprime</code>/<code>isprime</code>; these functions are general-purpose tests for numbers of arbitrary size, and the ratio combines the effects of the test, the data representation and the interface (Section 6.3).</li>
+<li><b>Mode D is redundant.</b> Since both modes have the same evidential status (Section 5.6) and mode D is {{b6_DF_p64}} times slower on 64-bit primes, there is no reason to use it below <span class="m">2<sup>64</sup></span>.</li>
+</ul>
+
+<h2>7.2. What is known and what is ours</h2>
+<table class="t small"><caption>Table 7.1 (updated). Classification of the contribution. “Known” — described in the literature or used in libraries; “ours” — derived, measured or computed in this work, with no guarantee that nobody has published it before.</caption>
+<thead><tr><th style="width:36%">element</th><th style="width:16%">status</th><th>remarks</th></tr></thead><tbody>
+<tr><td>last-digit filter, mod 30/210 wheels, digit-sum and block rules</td><td>known</td><td>Thms 3.1, 3.3, 3.4 — derivations of known facts.</td></tr>
+<tr><td>limit of ending rules (Thm 3.2), generator of block rules with minimal block length (Thm 3.6), estimate of the rarity of cheap rules (Thm 3.7)</td><td>ours (systematisation)</td><td>individual rules are known; we have not systematically investigated the priority of the formulations. Release 3 corrects an erroneous conclusion following Thm 3.7 (E3).</td></tr>
+<tr><td>the set of primes is not regular (Thm 3.9)</td><td>known (result), own proof</td><td>a classical result of automata theory.</td></tr>
+<tr><td>multiplicative divisibility test (Lemma 4.2), Montgomery arithmetic, Miller–Rabin, BPSW, extra-strong Lucas</td><td>known</td><td>own implementations.</td></tr>
+<tr><td>cost rule for the sieve depth (Thm 4.3)</td><td>ours (in this form)</td><td>the principle “trial division up to a cost threshold” is common practice; we have not found the exact formulation.</td></tr>
+<tr><td>W3a: base-2 strong test + table of pseudoprimes below <span class="m">2<sup>32</sup></span></td><td><b>known</b></td><td>the idea of tabulation: Pomerance, Selfridge, Wagstaff [14]; the same construction in FLINT ≥ 3.4.0 [23, 26]; similarly Forišek and Jančina [4]. Release 2 did not cite FLINT (Z5). Our table was generated independently.</td></tr>
+<tr><td>exhaustive check of the cascade against the sieve on <span class="m">[0, 2<sup>36</sup>)</span></td><td>ours (computational result)</td><td>independently confirmed by the reviewer (P2b) [28].</td></tr>
+<tr><td>KASKADA F and D on the full Feitsma–Galway list</td><td>ours (computation on third-party data)</td><td>for related variants, similar checks are reported by Baillie, Fiori, Wagstaff [19], the PARI documentation [29] and Math::Prime::Util [27]; our result is an independent replication for this particular implementation, not a new mathematical fact.</td></tr>
+<tr><td>quantitative measurement of the distortion caused by reusing a small set in a microbenchmark</td><td>ours (measurement, one machine)</td><td>the phenomenon is known in measurement methodology; only the measurement for these functions is new (Section 6.4).</td></tr>
+<tr><td>Pocklington certificates (W4)</td><td>known</td><td>classical criterion; own implementation, sabotage test (Section 5.5).</td></tr>
+</tbody></table>
+<p><b>The actual scientific novelty</b> of this work is modest: a systematisation of block rules and their limits (Section 3), the formulation of the cost rule (Thm 4.3), and a set of explicit, reproducible computational proofs and measurements. KASKADA as an algorithm is not a new primality test and is not faster than the current state of the art.</p>
+
+<h2>7.3. Which elements have value?</h2>
+<ul>
+<li><b>Mathematical:</b> the theorems on the limits of digit patterns (Thms 3.2, 3.6–3.9) answer the project's original question: no finite set of digit rules decides primality.</li>
+<li><b>Algorithmic:</b> the cost rule for the sieve depth (Thm 4.3) is transferable to other implementations; the measurement that, for base 2, right-to-left exponentiation is faster than the doubling variant is an architecture-dependent result.</li>
+<li><b>Educational and methodological:</b> a layered construction with an explicit evidential status for each layer, a complete verification chain (sieve, the Feitsma–Galway list, the reviewer's independent verifier), and a documented example of how a microbenchmark protocol can reverse a conclusion.</li>
+</ul>
+
+<h2>7.4. Are justified optimisations possible?</h2>
+<p>We point to directions that we have <i>neither</i> implemented nor measured, so they are hypotheses. (i) Replacing the Lucas test (or the seven bases in mode D) with a hashed table of witnesses for numbers passing the base-2 test, as in FLINT and in Forišek and Jančina [4]; this removes the most expensive part of the work for primes, but requires a large table derived from the Feitsma–Galway list and is a repetition of a known construction. (ii) Vectorisation of layer W1, which the FLINT 3.5.0 changelog lists as one of the sources of its speed-up [26]. (iii) Dropping mode D. Each change would have to be evaluated on fresh corpora according to the protocol of Section 6, keeping the current implementation as the reference point; tuning to the test corpus would be the methodological error that Section 6.4 warns against.</p>
+
+<h2>7.5. Are there new applications?</h2>
+<p>We do not identify any application in which KASKADA would be better than FLINT. Reasonable but modest applications are: (a) teaching material on primality tests with a complete set of proofs and verifications; (b) an independent control implementation — code structured differently from FLINT, useful for cross-checking other implementations below <span class="m">2<sup>64</sup></span>; (c) use in an environment in which FLINT cannot be included, provided that the licence is settled by the project owner. In none of these cases have we measured the benefit quantitatively.</p>
+
+<h2>7.6. Further directions</h2>
+<p>The most valuable next steps are: repeating the benchmark on another architecture (Intel, ARM) and on several machines; reading hardware counters (branch mispredictions, cache misses) in the experiment of Section 6.4; building FLINT in several versions with identical flags, to separate the effect of the version from that of the build; an independent review of release 3.</p>
+</section>

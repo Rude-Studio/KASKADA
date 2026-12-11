@@ -1,0 +1,205 @@
+<section id="s06">
+<h1>6. Comparison with libraries: a new protocol (release 3)</h1>
+<p>This section replaces Section 6 of release 2, whose protocol the reviewer rightly questioned (comments Z1–Z3): the same set of 2500 numbers was timed eleven times in a row, and FLINT came from a single distribution build of version 3.4.0. The measurements were designed, run and summarised by Runa (Codex); statements in the text are generated from <code>research/benchmark/results.json</code> and guarded by assertions in the generating script, and the other Runa acted as reviewer of these data. The release-2 results remain in <code>history/v2/</code> as historical.</p>
+<h2>6.1. Protocol</h2>
+<ul>
+<li><b>Corpora.</b> Eight sets (random odd 32/48/64-bit, primes of 32/48/64 bits, semiprimes <span class="m"><i>p</i><i>q</i></span> of 31- and 32-bit primes, 64-bit numbers without a divisor ≤ 313) of <b>100,000 numbers</b> each. In each of <b>8 series</b> all sets are generated <b>afresh</b> from a new, recorded seed; within a series every method receives identical data (corpus SHA-256 sums are recorded and identical across both configurations).</li>
+<li><b>Order.</b> The order of the sets within a series is shuffled and the order of the methods is rotated across series and sets (balanced plan); the “distribution” and “native” configurations alternate (ABBA).</li>
+<li><b>Warm-up.</b> Before every timed run a method processes 1024 separate numbers of the same kind; they are not timed.</li>
+<li><b>Per-element oracle.</b> Every answer of every method is compared with an independent Miller–Rabin test with 12 bases (deterministic below <span class="m">3.19 · 10<sup>23</sup></span>); in total {{b6_elements}} comparisons in {{b6_measurements}} measurements, <b>0 disagreements</b>.</li>
+<li><b>Layers.</b> “Kernel” times the test alone on data prepared in the library's own format (<code>mpz_t</code>, <code>GEN</code>); “end-to-end” includes the conversion from <code>uint64_t</code>. Math::Prime::Util is timed through its Perl interface (including interpreter call overhead), so its times are not comparable with C kernels and are given as context only.</li>
+<li><b>Environment.</b> AMD Ryzen 5 5600H, one thread pinned to core 3, GCC 15.2.0 with <code>-O3 -march=native</code> for the harness and KASKADA. Telemetry: median load (load1) {{b6_load_dist}} / {{b6_load_nat}}, median core frequency {{b6_freq_dist}} / {{b6_freq_nat}} GHz (distr. / native), ratio of wall time to thread CPU time {{b6_wall}}.</li>
+<li><b>Statistics.</b> For each series we compute the ratio <span class="m"><i>t</i><sub>library</sub> / <i>t</i><sub>KASKADA</sub></span> (paired within the series); we report the median of the eight ratios and a 95 % bootstrap interval for the median (8192 resamples). A ratio &gt; 1 means KASKADA is faster. We use a practical-equivalence margin of ±5 %: a difference is called an advantage only if the median exceeds the margin and the whole interval lies on one side of 1. A percentile interval over eight series on one machine describes the variability within that measurement session; it does not measure variability between days or platforms and gives no simultaneous coverage of all comparisons (clarified in release 3.1). The margin is a convention; the spread between build configurations (Table 6.3) is larger than it.</li>
+</ul>
+<h2>6.2. Library configurations and their guarantees</h2>
+<div class="tw"><table class="t small"><caption>Table 6.1. Functions studied, versions read from the loaded libraries, and the documented guarantee for <span class="m"><i>n</i> &lt; 2<sup>64</sup></span> (comment Z3).</caption><thead><tr><th>function</th><th>distribution</th><th>native</th><th>guarantee below 2<sup>64</sup> and its source</th></tr></thead><tbody>
+<tr><td>KASKADA D / F</td><td>GCC 15.2.0, <code>-O3 -march=native</code></td><td>same</td><td>exact provided the Feitsma–Galway list is complete; our scan (Section 5.6)</td></tr>
+<tr><td>FLINT <code>n_is_prime</code></td><td>{{v_flint_dist}} (Ubuntu package)</td><td>{{v_flint_nat}} from source, <code>-O3 -march=native</code>, no assembly</td><td>exact; FLINT documentation: base-2 strong test + Feitsma–Galway list [23, 26]</td></tr>
+<tr><td>FLINT <code>n_is_probabprime</code></td><td>{{v_flint_dist}}: separate implementation (BPSW variant)</td><td>{{v_flint_nat}}: “obsolete”, only calls <code>n_is_prime</code></td><td>exact per documentation/source; in 3.6.0 identical to <code>n_is_prime</code></td></tr>
+<tr><td>GMP <code>mpz_probab_prime_p</code></td><td>{{v_gmp}}</td><td>same GMP</td><td>BPSW + (reps − 24) MR rounds. GMP claims certainty (“2”) only up to 35 · 2<sup>46</sup>; above that it returns “probably prime” (default <code>GMP_BPSW_NOFALSEPOSITIVES_UPTO_64BITS = 0</code> in <code>mpz/millerrabin.c</code>) [8, 24]. Probe on this build: 2<sup>64</sup> − 59 → 1 (<code>research/benchmark/gmp_return_probe.c</code>). No counterexample to standard BPSW is known below 2<sup>64</sup>, but we did not check this variant against the list. Against the oracle we compare the 0 / non-0 decision</td></tr>
+<tr><td>PARI <code>ispseudoprime(x,0)</code></td><td>{{v_pari_dist}}</td><td>{{v_pari_nat}} from source, with distribution GMP</td><td>exact; documentation: “all composites ≤ 2<sup>64</sup> are correctly detected” [29]</td></tr>
+<tr><td>PARI <code>isprime(x,0)</code></td><td>{{v_pari_dist}}</td><td>{{v_pari_nat}}</td><td>proof (for numbers this small: BPSW, exact below 2<sup>64</sup>) [22]</td></tr>
+<tr><td>MPU <code>is_prime</code></td><td>Math::Prime::Util {{v_mpu}} (XS, Perl)</td><td>same</td><td>exact below 2<sup>64</sup> per documentation (base-2 MR + almost-extra-strong Lucas) [27]</td></tr>
+</tbody></table></div>
+<p><b>Consequence for the classification (Z3).</b> FLINT, PARI and (conditionally) both KASKADA modes are exact below <span class="m">2<sup>64</sup></span>. We state the guarantees of FLINT and PARI as documented by them; their documentation refers to checks based on the Feitsma–Galway list, and we do not transfer our scan to their code paths (e.g. <code>n_is_probabprime</code> in FLINT 3.4.0 uses a Fermat and Fibonacci test for some inputs). Only GMP claims no more than “probably prime” for part of this range; in our measurements GMP, too, gave no wrong answer. The release-2 split into “class D” (comparisons with deterministic tests) and “class F/PRP” (comparisons with probabilistic tests) was therefore a split by interface names, not by guarantees, and we withdraw it. The proper reference for <i>both</i> KASKADA modes is the fastest exact function, FLINT <code>n_is_prime</code>. We keep the comparisons with GMP and PARI because they reflect typical use of these libraries, but their functions do extra work (many rounds, general big-integer arithmetic) that, for PARI, adds no certainty and, for GMP, buys only a probabilistic bound for <span class="m"><i>n</i> &lt; 2<sup>64</sup></span>.</p>
+<h2>6.3. Results</h2>
+<div class="tw"><table class="t small"><caption>Table 6.2a. Distribution (FLINT {{v_flint_dist}}, PARI {{v_pari_dist}}) configuration: median time of one test in ns (8 series × 100,000 numbers; kernel, for MPU the Perl call).</caption><thead><tr><th>set</th><th class="num">K-D</th><th class="num">K-F</th><th class="num">FLINT prime</th><th class="num">FLINT probab</th><th class="num">GMP 25</th><th class="num">GMP 50</th><th class="num">PARI pseudo</th><th class="num">PARI isprime</th><th class="num">MPU (Perl)</th></tr></thead><tbody>
+<tr><td>random odd 32-bit</td><td class="num">42</td><td class="num">42</td><td class="num">38</td><td class="num">241</td><td class="num">236</td><td class="num">236</td><td class="num">78</td><td class="num">78</td><td class="num">111</td></tr>
+<tr><td>random odd 48-bit</td><td class="num">112</td><td class="num">69</td><td class="num">82</td><td class="num">350</td><td class="num">251</td><td class="num">251</td><td class="num">142</td><td class="num">142</td><td class="num">137</td></tr>
+<tr><td>random odd 64-bit</td><td class="num">122</td><td class="num">79</td><td class="num">94</td><td class="num">373</td><td class="num">295</td><td class="num">697</td><td class="num">176</td><td class="num">176</td><td class="num">154</td></tr>
+<tr><td>primes 32-bit</td><td class="num">136</td><td class="num">134</td><td class="num">145</td><td class="num">576</td><td class="num">2 032</td><td class="num">2 049</td><td class="num">429</td><td class="num">432</td><td class="num">200</td></tr>
+<tr><td>primes 48-bit</td><td class="num">1 153</td><td class="num">469</td><td class="num">502</td><td class="num">849</td><td class="num">3 100</td><td class="num">3 076</td><td class="num">856</td><td class="num">858</td><td class="num">525</td></tr>
+<tr><td>primes 64-bit</td><td class="num">1 513</td><td class="num">603</td><td class="num">639</td><td class="num">1 152</td><td class="num">4 741</td><td class="num">13 691</td><td class="num">1 132</td><td class="num">1 138</td><td class="num">680</td></tr>
+<tr><td>semiprimes 31×32 bits</td><td class="num">235</td><td class="num">237</td><td class="num">332</td><td class="num">328</td><td class="num">334</td><td class="num">334</td><td class="num">456</td><td class="num">456</td><td class="num">313</td></tr>
+<tr><td>64-bit, no factor ≤ 313</td><td class="num">542</td><td class="num">328</td><td class="num">395</td><td class="num">535</td><td class="num">1 351</td><td class="num">3 452</td><td class="num">630</td><td class="num">634</td><td class="num">411</td></tr>
+</tbody></table></div>
+<div class="tw"><table class="t small"><caption>Table 6.2b. Native (FLINT {{v_flint_nat}}, PARI {{v_pari_nat}}) configuration: median time of one test in ns (8 series × 100,000 numbers; kernel, for MPU the Perl call).</caption><thead><tr><th>set</th><th class="num">K-D</th><th class="num">K-F</th><th class="num">FLINT prime</th><th class="num">FLINT probab</th><th class="num">GMP 25</th><th class="num">GMP 50</th><th class="num">PARI pseudo</th><th class="num">PARI isprime</th><th class="num">MPU (Perl)</th></tr></thead><tbody>
+<tr><td>random odd 32-bit</td><td class="num">43</td><td class="num">42</td><td class="num">30</td><td class="num">30</td><td class="num">235</td><td class="num">235</td><td class="num">79</td><td class="num">79</td><td class="num">110</td></tr>
+<tr><td>random odd 48-bit</td><td class="num">113</td><td class="num">70</td><td class="num">55</td><td class="num">56</td><td class="num">253</td><td class="num">252</td><td class="num">139</td><td class="num">139</td><td class="num">137</td></tr>
+<tr><td>random odd 64-bit</td><td class="num">122</td><td class="num">79</td><td class="num">70</td><td class="num">70</td><td class="num">294</td><td class="num">697</td><td class="num">172</td><td class="num">172</td><td class="num">155</td></tr>
+<tr><td>primes 32-bit</td><td class="num">136</td><td class="num">134</td><td class="num">99</td><td class="num">99</td><td class="num">2 053</td><td class="num">2 037</td><td class="num">430</td><td class="num">432</td><td class="num">201</td></tr>
+<tr><td>primes 48-bit</td><td class="num">1 152</td><td class="num">467</td><td class="num">328</td><td class="num">326</td><td class="num">3 077</td><td class="num">3 082</td><td class="num">843</td><td class="num">846</td><td class="num">526</td></tr>
+<tr><td>primes 64-bit</td><td class="num">1 517</td><td class="num">603</td><td class="num">456</td><td class="num">458</td><td class="num">4 747</td><td class="num">13 688</td><td class="num">1 115</td><td class="num">1 120</td><td class="num">676</td></tr>
+<tr><td>semiprimes 31×32 bits</td><td class="num">236</td><td class="num">234</td><td class="num">221</td><td class="num">222</td><td class="num">335</td><td class="num">334</td><td class="num">442</td><td class="num">440</td><td class="num">314</td></tr>
+<tr><td>64-bit, no factor ≤ 313</td><td class="num">541</td><td class="num">327</td><td class="num">290</td><td class="num">287</td><td class="num">1 358</td><td class="num">3 461</td><td class="num">614</td><td class="num">613</td><td class="num">411</td></tr>
+</tbody></table></div>
+<p class="note small">Abbreviations: K-D = KASKADA D; K-F = KASKADA F; FLINT prime = FLINT <code>n_is_prime</code>; FLINT probab = FLINT <code>n_is_probabprime</code>; GMP 25 = GMP <code>mpz_probab_prime_p</code>, reps 25; GMP 50 = GMP, reps 50; PARI pseudo = PARI <code>ispseudoprime(x,0)</code>; PARI isprime = PARI <code>isprime(x,0)</code>; MPU (Perl) = MPU <code>is_prime</code> (Perl).</p>
+<div class="tw"><table class="t small"><caption>Table 6.3. Ratio <span class="m"><i>t</i><sub>FLINT n_is_prime</sub> / <i>t</i><sub>KASKADA</sub></span>: median of 8 series and 95 % bootstrap interval. Ratio &gt; 1 — KASKADA faster; green background: KASKADA faster by more than 5 % over the whole interval; grey background: FLINT faster by more than 5 % over the whole interval; no background: difference within ±5 % or uncertain.</caption><thead><tr><th>set</th><th class="num">distr.: D</th><th class="num">distr.: F</th><th class="num">native: D</th><th class="num">native: F</th></tr></thead><tbody>
+<tr><td>random odd 32-bit</td><td class="num lwin">0.90 <small>[0.88; 0.92]</small></td><td class="num lwin">0.91 <small>[0.91; 0.93]</small></td><td class="num lwin">0.69 <small>[0.68; 0.71]</small></td><td class="num lwin">0.71 <small>[0.71; 0.71]</small></td></tr>
+<tr><td>random odd 48-bit</td><td class="num lwin">0.73 <small>[0.73; 0.74]</small></td><td class="num kwin">1.18 <small>[1.15; 1.18]</small></td><td class="num lwin">0.49 <small>[0.48; 0.49]</small></td><td class="num lwin">0.79 <small>[0.78; 0.80]</small></td></tr>
+<tr><td>random odd 64-bit</td><td class="num lwin">0.78 <small>[0.77; 0.78]</small></td><td class="num kwin">1.20 <small>[1.19; 1.20]</small></td><td class="num lwin">0.57 <small>[0.57; 0.58]</small></td><td class="num lwin">0.88 <small>[0.88; 0.90]</small></td></tr>
+<tr><td>primes 32-bit</td><td class="num kwin">1.07 <small>[1.06; 1.09]</small></td><td class="num kwin">1.08 <small>[1.08; 1.09]</small></td><td class="num lwin">0.73 <small>[0.72; 0.74]</small></td><td class="num lwin">0.74 <small>[0.73; 0.75]</small></td></tr>
+<tr><td>primes 48-bit</td><td class="num lwin">0.44 <small>[0.43; 0.44]</small></td><td class="num kwin">1.07 <small>[1.07; 1.08]</small></td><td class="num lwin">0.28 <small>[0.28; 0.29]</small></td><td class="num lwin">0.70 <small>[0.70; 0.70]</small></td></tr>
+<tr><td>primes 64-bit</td><td class="num lwin">0.42 <small>[0.42; 0.42]</small></td><td class="num kwin">1.06 <small>[1.05; 1.06]</small></td><td class="num lwin">0.30 <small>[0.30; 0.30]</small></td><td class="num lwin">0.76 <small>[0.76; 0.77]</small></td></tr>
+<tr><td>semiprimes 31×32 bits</td><td class="num kwin">1.41 <small>[1.39; 1.42]</small></td><td class="num kwin">1.40 <small>[1.40; 1.41]</small></td><td class="num lwin">0.94 <small>[0.93; 0.95]</small></td><td class="num lwin">0.94 <small>[0.94; 0.96]</small></td></tr>
+<tr><td>64-bit, no factor ≤ 313</td><td class="num lwin">0.73 <small>[0.73; 0.74]</small></td><td class="num kwin">1.21 <small>[1.20; 1.22]</small></td><td class="num lwin">0.53 <small>[0.53; 0.54]</small></td><td class="num lwin">0.88 <small>[0.88; 0.89]</small></td></tr>
+</tbody></table></div>
+<figure class="fig"><svg viewBox="0 0 640 408" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="t(FLINT) / t(KASKADA)" font-family="DejaVu Sans, sans-serif" font-size="10">
+<line x1="190.0" x2="190.0" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="190.0" x2="190.0" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="190.0" y="378" text-anchor="middle" fill="#5b6270">0.25</text>
+<line x1="246.9" x2="246.9" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="246.9" x2="246.9" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="246.9" y="378" text-anchor="middle" fill="#5b6270">0.33</text>
+<line x1="332.0" x2="332.0" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="332.0" x2="332.0" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="332.0" y="378" text-anchor="middle" fill="#5b6270">0.5</text>
+<line x1="392.0" x2="392.0" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="392.0" x2="392.0" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="392.0" y="378" text-anchor="middle" fill="#5b6270">0.67</text>
+<line x1="428.3" x2="428.3" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="428.3" x2="428.3" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="428.3" y="378" text-anchor="middle" fill="#5b6270">0.8</text>
+<line x1="474.0" x2="474.0" y1="28" y2="180" stroke="#5b6270" stroke-width="1.2"/>
+<line x1="474.0" x2="474.0" y1="214" y2="366" stroke="#5b6270" stroke-width="1.2"/>
+<text x="474.0" y="378" text-anchor="middle" fill="#5b6270">1</text>
+<line x1="519.7" x2="519.7" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="519.7" x2="519.7" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="519.7" y="378" text-anchor="middle" fill="#5b6270">1.25</text>
+<line x1="557.1" x2="557.1" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="557.1" x2="557.1" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="557.1" y="378" text-anchor="middle" fill="#5b6270">1.5</text>
+<line x1="616.0" x2="616.0" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="616.0" x2="616.0" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="616.0" y="378" text-anchor="middle" fill="#5b6270">2</text>
+<text x="480.0" y="392" fill="#5b6270">KASKADA faster →</text>
+<text x="468.0" y="392" text-anchor="end" fill="#5b6270">← FLINT faster</text>
+<text x="190" y="22" font-weight="bold" fill="#2a3340">distribution configuration (FLINT {{v_flint_dist}})</text>
+<text x="182" y="41.5" text-anchor="end" fill="#3d4652">random odd 32-bit</text>
+<g><title>KASKADA D, random odd 32-bit: 0.90 [0.88; 0.92]</title><line x1="447.3" x2="457.1" y1="34" y2="34" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="451.5" cy="34" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, random odd 32-bit: 0.91 [0.91; 0.93]</title><line x1="455.0" x2="459.1" y1="41" y2="41" stroke="#eb6834" stroke-width="2"/>
+<rect x="451.9" y="37.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="60.5" text-anchor="end" fill="#3d4652">random odd 48-bit</text>
+<g><title>KASKADA D, random odd 48-bit: 0.73 [0.73; 0.74]</title><line x1="408.9" x2="412.0" y1="53" y2="53" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="410.1" cy="53" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, random odd 48-bit: 1.18 [1.15; 1.18]</title><line x1="503.4" x2="508.7" y1="60" y2="60" stroke="#eb6834" stroke-width="2"/>
+<rect x="504.1" y="56.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="79.5" text-anchor="end" fill="#3d4652">random odd 64-bit</text>
+<g><title>KASKADA D, random odd 64-bit: 0.78 [0.77; 0.78]</title><line x1="420.2" x2="423.1" y1="72" y2="72" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="421.9" cy="72" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, random odd 64-bit: 1.20 [1.19; 1.20]</title><line x1="509.7" x2="512.0" y1="79" y2="79" stroke="#eb6834" stroke-width="2"/>
+<rect x="507.2" y="75.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="98.5" text-anchor="end" fill="#3d4652">primes 32-bit</text>
+<g><title>KASKADA D, primes 32-bit: 1.07 [1.06; 1.09]</title><line x1="486.6" x2="491.0" y1="91" y2="91" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="488.0" cy="91" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, primes 32-bit: 1.08 [1.08; 1.09]</title><line x1="490.0" x2="492.4" y1="98" y2="98" stroke="#eb6834" stroke-width="2"/>
+<rect x="486.8" y="94.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="117.5" text-anchor="end" fill="#3d4652">primes 48-bit</text>
+<g><title>KASKADA D, primes 48-bit: 0.44 [0.43; 0.44]</title><line x1="303.2" x2="304.6" y1="110" y2="110" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="303.6" cy="110" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, primes 48-bit: 1.07 [1.07; 1.08]</title><line x1="487.0" x2="489.1" y1="117" y2="117" stroke="#eb6834" stroke-width="2"/>
+<rect x="484.3" y="113.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="136.5" text-anchor="end" fill="#3d4652">primes 64-bit</text>
+<g><title>KASKADA D, primes 64-bit: 0.42 [0.42; 0.42]</title><line x1="296.4" x2="297.8" y1="129" y2="129" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="297.2" cy="129" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, primes 64-bit: 1.06 [1.05; 1.06]</title><line x1="484.6" x2="486.2" y1="136" y2="136" stroke="#eb6834" stroke-width="2"/>
+<rect x="481.3" y="132.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="155.5" text-anchor="end" fill="#3d4652">semiprimes 31×32 bits</text>
+<g><title>KASKADA D, semiprimes 31×32 bits: 1.41 [1.39; 1.42]</title><line x1="541.6" x2="545.4" y1="148" y2="148" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="544.2" cy="148" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, semiprimes 31×32 bits: 1.40 [1.40; 1.41]</title><line x1="542.4" x2="543.9" y1="155" y2="155" stroke="#eb6834" stroke-width="2"/>
+<rect x="539.2" y="151.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="174.5" text-anchor="end" fill="#3d4652">64-bit, no factor ≤ 313</text>
+<g><title>KASKADA D, 64-bit, no factor ≤ 313: 0.73 [0.73; 0.74]</title><line x1="408.1" x2="412.2" y1="167" y2="167" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="409.5" cy="167" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, 64-bit, no factor ≤ 313: 1.21 [1.20; 1.22]</title><line x1="510.7" x2="514.0" y1="174" y2="174" stroke="#eb6834" stroke-width="2"/>
+<rect x="509.3" y="170.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="190" y="208" font-weight="bold" fill="#2a3340">native configuration (FLINT {{v_flint_nat}})</text>
+<text x="182" y="227.5" text-anchor="end" fill="#3d4652">random odd 32-bit</text>
+<g><title>KASKADA D, random odd 32-bit: 0.69 [0.68; 0.71]</title><line x1="394.7" x2="404.4" y1="220" y2="220" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="398.8" cy="220" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, random odd 32-bit: 0.71 [0.71; 0.71]</title><line x1="402.7" x2="404.1" y1="227" y2="227" stroke="#eb6834" stroke-width="2"/>
+<rect x="399.8" y="223.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="246.5" text-anchor="end" fill="#3d4652">random odd 48-bit</text>
+<g><title>KASKADA D, random odd 48-bit: 0.49 [0.48; 0.49]</title><line x1="323.5" x2="328.7" y1="239" y2="239" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="326.0" cy="239" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, random odd 48-bit: 0.79 [0.78; 0.80]</title><line x1="422.9" x2="428.2" y1="246" y2="246" stroke="#eb6834" stroke-width="2"/>
+<rect x="421.5" y="242.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="265.5" text-anchor="end" fill="#3d4652">random odd 64-bit</text>
+<g><title>KASKADA D, random odd 64-bit: 0.57 [0.57; 0.58]</title><line x1="358.1" x2="362.5" y1="258" y2="258" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="359.6" cy="258" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, random odd 64-bit: 0.88 [0.88; 0.90]</title><line x1="447.1" x2="451.5" y1="265" y2="265" stroke="#eb6834" stroke-width="2"/>
+<rect x="443.8" y="261.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="284.5" text-anchor="end" fill="#3d4652">primes 32-bit</text>
+<g><title>KASKADA D, primes 32-bit: 0.73 [0.72; 0.74]</title><line x1="406.4" x2="412.3" y1="277" y2="277" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="409.6" cy="277" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, primes 32-bit: 0.74 [0.73; 0.75]</title><line x1="409.3" x2="414.2" y1="284" y2="284" stroke="#eb6834" stroke-width="2"/>
+<rect x="408.8" y="280.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="303.5" text-anchor="end" fill="#3d4652">primes 48-bit</text>
+<g><title>KASKADA D, primes 48-bit: 0.28 [0.28; 0.29]</title><line x1="214.0" x2="217.2" y1="296" y2="296" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="216.7" cy="296" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, primes 48-bit: 0.70 [0.70; 0.70]</title><line x1="399.5" x2="401.7" y1="303" y2="303" stroke="#eb6834" stroke-width="2"/>
+<rect x="396.4" y="299.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="322.5" text-anchor="end" fill="#3d4652">primes 64-bit</text>
+<g><title>KASKADA D, primes 64-bit: 0.30 [0.30; 0.30]</title><line x1="227.4" x2="229.3" y1="315" y2="315" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="228.1" cy="315" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, primes 64-bit: 0.76 [0.76; 0.77]</title><line x1="416.6" x2="419.4" y1="322" y2="322" stroke="#eb6834" stroke-width="2"/>
+<rect x="413.1" y="318.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="341.5" text-anchor="end" fill="#3d4652">semiprimes 31×32 bits</text>
+<g><title>KASKADA D, semiprimes 31×32 bits: 0.94 [0.93; 0.95]</title><line x1="460.2" x2="463.7" y1="334" y2="334" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="461.4" cy="334" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, semiprimes 31×32 bits: 0.94 [0.94; 0.96]</title><line x1="461.2" x2="464.9" y1="341" y2="341" stroke="#eb6834" stroke-width="2"/>
+<rect x="458.2" y="337.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="360.5" text-anchor="end" fill="#3d4652">64-bit, no factor ≤ 313</text>
+<g><title>KASKADA D, 64-bit, no factor ≤ 313: 0.53 [0.53; 0.54]</title><line x1="343.6" x2="346.9" y1="353" y2="353" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="345.8" cy="353" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, 64-bit, no factor ≤ 313: 0.88 [0.88; 0.89]</title><line x1="446.9" x2="450.6" y1="360" y2="360" stroke="#eb6834" stroke-width="2"/>
+<rect x="444.5" y="356.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<g transform="translate(190,398)"><circle cx="5" cy="-3" r="4" fill="#2a78d6"/><text x="14" y="1" fill="#3d4652">KASKADA D</text><rect x="100" y="-7" width="7.6" height="7.6" fill="#eb6834"/><text x="113" y="1" fill="#3d4652">KASKADA F</text></g>
+</svg><figcaption>Figure 6.1. Ratio of FLINT <code>n_is_prime</code> time to KASKADA time (log scale; whiskers — 95 % bootstrap interval; right of the line at 1 KASKADA is faster). Circles: mode D, squares: mode F. Same data as Table 6.3.</figcaption></figure>
+<p><b>FLINT versus KASKADA.</b> In the native configuration (FLINT {{v_flint_nat}}) FLINT <code>n_is_prime</code> is faster than both KASKADA modes on <b>all eight</b> sets: the ratio is {{b6_nat_F_min}}–{{b6_nat_F_max}} for mode F and {{b6_nat_D_min}}–{{b6_nat_D_max}} for mode D; on no set is KASKADA significantly faster. In the distribution configuration (FLINT {{v_flint_dist}}, the version used in release 2) the picture resembles release 2: KASKADA D wins only on semiprimes ({{b6_dist_semi_D}}×) and on 32-bit primes ({{b6_dist_p32_D}}×), and KASKADA F is faster than FLINT on seven sets ({{b6_dist_F_lo}}–{{b6_dist_F_hi}}×) but not on random 32-bit numbers. In version {{v_flint_nat}} <code>n_is_probabprime</code> takes the same time as <code>n_is_prime</code> (difference &lt; 3 % on every set), as documented.</p>
+<p><b>GMP and PARI.</b> KASKADA F is faster than both on every set, by {{b6_F_other_min}}–{{b6_F_other_max}}× in the native configuration (Table 6.4; in the distribution configuration {{b31_F_other_dist_min}}–{{b31_F_other_dist_max}}×); the largest ratio is for GMP with <code>reps = 50</code> (up to 26 additional Miller–Rabin rounds after BPSW) on 64-bit primes ({{b6_gmp50_p64}}×). This value concerns one parameter, one measurement layer and one set; we do not generalise it to the GMP library as a whole. The function <code>mpz_probab_prime_p</code> with parameter 25 or 50 does not perform 25 or 50 new Miller–Rabin rounds on every input [24]. The ratio combines the effect of the test itself with that of the data representation and of a general interface for numbers of any size; we do not separate these components, so we do not treat it as a measure of the quality of the KASKADA algorithm. End-to-end and kernel times differ by less than 3 % for GMP and PARI; the two layers have different memory footprints, so this is not a clean measurement of conversion overhead, but no conclusion depends on it. Math::Prime::Util through its Perl interface needs {{b6_mpu_r64}} ns per random 64-bit number and {{b6_mpu_p64}} ns per 64-bit prime; without a C-level measurement the cost of the test cannot be separated from the cost of the call.</p>
+<div class="tw"><table class="t small"><caption>Table 6.4. Native configuration: ratio <span class="m"><i>t</i><sub>library</sub> / <i>t</i><sub>KASKADA F</sub></span> for GMP and PARI (median of 8 series; all confidence intervals lie above 1).</caption><thead><tr><th>set</th><th class="num">GMP 25</th><th class="num">GMP 50</th><th class="num">PARI pseudo</th><th class="num">PARI isprime</th></tr></thead><tbody>
+<tr><td>random odd 32-bit</td><td class="num">5.58</td><td class="num">5.60</td><td class="num">1.88</td><td class="num">1.88</td></tr>
+<tr><td>random odd 48-bit</td><td class="num">3.62</td><td class="num">3.60</td><td class="num">1.99</td><td class="num">2.01</td></tr>
+<tr><td>random odd 64-bit</td><td class="num">3.71</td><td class="num">8.80</td><td class="num">2.17</td><td class="num">2.18</td></tr>
+<tr><td>primes 32-bit</td><td class="num">15.25</td><td class="num">15.14</td><td class="num">3.21</td><td class="num">3.23</td></tr>
+<tr><td>primes 48-bit</td><td class="num">6.56</td><td class="num">6.57</td><td class="num">1.80</td><td class="num">1.81</td></tr>
+<tr><td>primes 64-bit</td><td class="num">7.88</td><td class="num">22.72</td><td class="num">1.85</td><td class="num">1.86</td></tr>
+<tr><td>semiprimes 31×32 bits</td><td class="num">1.42</td><td class="num">1.42</td><td class="num">1.88</td><td class="num">1.88</td></tr>
+<tr><td>64-bit, no factor ≤ 313</td><td class="num">4.17</td><td class="num">10.61</td><td class="num">1.89</td><td class="num">1.88</td></tr>
+</tbody></table></div>
+<h2>6.4. Effect of the protocol: data reuse, seed and order</h2>
+<p><b>Reusing a small set (Z1).</b> In a separate experiment (12 trials, distribution configuration) we timed eleven consecutive passes over 2500 numbers: either the same set every time (as in release 2) or new numbers in every pass. On random 32-bit numbers the median time on the repeated set is {{b6_reuse_D32}} of the fresh-data time for KASKADA D, {{b6_reuse_F32}} for KASKADA F and {{b6_reuse_FL32}} for FLINT. Reusing data not only understates the times, it does so <i>unevenly</i>, in KASKADA's favour — to the point of reversing the result: the ratio <span class="m"><i>t</i><sub>FLINT</sub> / <i>t</i><sub>KASKADA D</sub></span> is {{b6_rev_fresh}} on fresh data and {{b6_rev_rep}} on the repeated set, with the same direction in all 12 trials of each variant. This explains why release 2 saw an advantage of KASKADA D on random 32-bit numbers that the new protocol does not confirm. The data are consistent with the hypothesis that the branch predictor and the caches “learn” a short set (the divisibility cascade has many data-dependent branches), but we did not read hardware counters, so we do not separate these mechanisms.</p>
+<p><b>Seed and order (analysis of <code>bench3.c</code>).</b> The reviewer's harness generated its sets of 100,000 numbers once, with a fixed seed, and timed the methods in a fixed order. We tested four variants (fixed/fresh seed × fixed/rotated order) on random 32- and 64-bit numbers and on 64-bit primes: the median FLINT/KASKADA ratios differ between variants by at most {{b6_spread}} %. For sets of this size neither the fixed seed nor the fixed order affected the result materially, so these weaknesses of the <code>bench3.c</code> protocol do not invalidate the reviewer's conclusion.</p>
+<p><b>Frequency and load.</b> Core frequency and system load were recorded with every measurement (medians in Section 6.1); wall time was practically equal to thread CPU time, which indicates that the measurements contain no significant time off the CPU (it does not, however, prove the absence of any preemption). We did not control the processor's boost mode; frequency variation enters the spread between series and the confidence intervals.</p>
+<h2>6.5. Why do release 2 and the review disagree?</h2>
+<p>Release 2 (packaged FLINT 3.4.0, AMD Zen 3 processor, a reused set of 2500 numbers) saw KASKADA D ahead on semiprimes and 32-bit numbers and KASKADA F ahead of FLINT by 6–45 %. The reviewer (FLINT 3.6.0 from the <code>python-flint</code> package, a virtual machine with an Intel Xeon processor, sets of 100,000 numbers) saw FLINT ahead on all sets. Our experiments separate some of the factors:</p>
+<ul>
+<li><b>Protocol.</b> Reusing a small set understates KASKADA's times more than FLINT's (Section 6.4); this explains the advantage on random 32-bit numbers but not the other differences — with the new protocol and FLINT {{v_flint_dist}} the advantage on semiprimes and the advantage of mode F remain.</li>
+<li><b>FLINT version and build.</b> On the same processor, with the same data and the same protocol, replacing FLINT {{v_flint_dist}} (package) with FLINT {{v_flint_nat}} (native build) suffices for FLINT to be faster on every set (with version {{v_flint_dist}}, KASKADA D was faster on 2 and KASKADA F on 7 of the 8 sets). To separate version and build, Runa (Codex) additionally built FLINT 3.4.0 from source with the same flags as 3.6.0 and timed the three libraries on the same corpora (Table 6.5, <code>research/benchmark/matched_flint.json</code>). Building FLINT 3.4.0 natively changes the time of <code>n_is_prime</code> little (ratio {{b6_mbld_min}}–{{b6_mbld_max}}), whereas moving from 3.4.0 to 3.6.0 with identical flags shortens it clearly (ratio {{b6_mver_min}}–{{b6_mver_max}} on every set). On this machine and with these flags, the change of version therefore has a larger effect than the way of building, on each of the eight sets; the comparison of the package with the native 3.4.0 build covers the way of building and packaging and does not isolate any single flag; this agrees with the FLINT 3.5.0 change log, which reports a 20–50 % speed-up of <code>n_is_prime</code> [26], but we do not attribute the effect to any specific code change.</li>
+<li><b>Hardware.</b> We ourselves had no access to an Intel processor. The external replication by the reviewer of release 3 on an Intel Xeon (Section 6.6), with FLINT 3.6.0 from the Debian package, gave the same direction of all 16 medians as our native configuration. Differences in hardware, binaries and harness do not allow differences in magnitude to be attributed to the processor alone. To explain the disagreement between release 2 and the review it suffices that, on the same machine, replacing packaged FLINT 3.4.0 by natively built 3.6.0 reverses the ranking, and the matched builds attribute the larger part of this change to the version rather than to the way of building; we draw no causal conclusion about hardware.</li>
+</ul>
+<p><b>Answer.</b> On our machine, with the same protocol and the same data, replacing packaged FLINT 3.4.0 by natively built 3.6.0 suffices to reverse the ranking (KASKADA F is no longer faster on seven sets, nor D on two); on random 32-bit numbers the data-reuse protocol acts in addition, and the way of compiling has, in the measured configurations, a smaller effect than the version. We do not attribute the effect to a specific code change or flag, and we did not study the effect of hardware ourselves. The release-2 result concerned one, outdated library version and should not have been generalised. <i>(Wording narrowed in release 3.1.)</i></p>
+<div class="tw"><table class="t small"><caption>Table 6.5. Matched FLINT builds: ratio of <code>n_is_prime</code> times (median of 8 series, 95 % bootstrap interval). “Build”: native 3.4.0 / packaged 3.4.0; “version”: native 3.6.0 / native 3.4.0 (same flags).</caption><thead><tr><th>set</th><th class="num">build</th><th class="num">version</th><th class="num">combined</th></tr></thead><tbody>
+<tr><td>random odd 32-bit</td><td class="num">0.954 <small>[0.947; 0.956]</small></td><td class="num">0.816 <small>[0.813; 0.831]</small></td><td class="num">0.778 <small>[0.773; 0.793]</small></td></tr>
+<tr><td>random odd 48-bit</td><td class="num">0.995 <small>[0.969; 1.001]</small></td><td class="num">0.673 <small>[0.670; 0.679]</small></td><td class="num">0.668 <small>[0.662; 0.674]</small></td></tr>
+<tr><td>random odd 64-bit</td><td class="num">0.997 <small>[0.990; 1.003]</small></td><td class="num">0.741 <small>[0.741; 0.745]</small></td><td class="num">0.739 <small>[0.737; 0.742]</small></td></tr>
+<tr><td>primes 32-bit</td><td class="num">0.941 <small>[0.938; 0.946]</small></td><td class="num">0.726 <small>[0.723; 0.729]</small></td><td class="num">0.685 <small>[0.684; 0.685]</small></td></tr>
+<tr><td>primes 48-bit</td><td class="num">1.000 <small>[0.996; 1.002]</small></td><td class="num">0.649 <small>[0.648; 0.653]</small></td><td class="num">0.650 <small>[0.649; 0.651]</small></td></tr>
+<tr><td>primes 64-bit</td><td class="num">1.001 <small>[0.997; 1.003]</small></td><td class="num">0.715 <small>[0.710; 0.718]</small></td><td class="num">0.716 <small>[0.712; 0.720]</small></td></tr>
+<tr><td>semiprimes 31×32 bits</td><td class="num">1.002 <small>[1.001; 1.002]</small></td><td class="num">0.667 <small>[0.662; 0.668]</small></td><td class="num">0.668 <small>[0.663; 0.669]</small></td></tr>
+<tr><td>64-bit, no factor ≤ 313</td><td class="num">1.004 <small>[1.001; 1.019]</small></td><td class="num">0.724 <small>[0.722; 0.726]</small></td><td class="num">0.726 <small>[0.725; 0.729]</small></td></tr>
+</tbody></table></div>
+</section>

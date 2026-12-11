@@ -1,0 +1,119 @@
+
+/* v3 additions */
+.publisher { font: bold 9pt 'DejaVu Sans', sans-serif; letter-spacing: .12em; color: #5b6270; margin: 0 0 4mm; }
+.v3box { border: 0.8pt solid #d88a55; background: #fdf7f2; padding: 3mm 4mm; margin: 4mm 0; font-size: 9.6pt; break-inside: avoid; }
+.v3box p:last-child { margin-bottom: 0; }
+table.t td.num, table.t th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.t.small { font-size: 8.2pt; }
+table.t.small th, table.t.small td { padding: 1.1mm 1.4mm; }
+.verdict-yes { color: #1f6b3a; font-weight: bold; }
+.verdict-part { color: #8a5a00; font-weight: bold; }
+.verdict-no { color: #a32020; font-weight: bold; }
+figure.fig { margin: 5mm 0; break-inside: avoid; }
+figure.fig svg { width: 100%; height: auto; display: block; }
+figure.fig figcaption { font-size: 9pt; font-style: italic; margin-top: 2mm; }
+.langswitch { font: 9pt 'DejaVu Sans', sans-serif; color: #5b6270; margin: 0 0 6mm; }
+@media screen {
+  body { max-width: 860px; margin: 0 auto; padding: 18px 20px 60px; }
+  .titlepage { min-height: 0; padding: 30px 0; }
+  section { margin-top: 48px; }
+  div.tw { overflow-x: auto; }
+}
+@media screen and (max-width: 560px) {
+  html { font-size: 10pt; }
+  body { padding: 10px 12px 40px; }
+  h1 { font-size: 19pt; }
+  .subtitle { font-size: 12pt; }
+  section h1 { font-size: 14.5pt; }
+}
+table.t td.kwin { background: #e3f2e7; }
+table.t td.lwin { background: #e9ebee; }
+table.t small { font-size: 85%; color: #4a525e; }
+@media print {
+  .titlepage { min-height: 0; justify-content: flex-start; padding-top: 6mm; }
+  .eyebrow { margin-bottom: 10mm; }
+  .subtitle { margin-bottom: 9mm; }
+  .abstract { margin-top: 8mm; }
+  .abstract p { font-size: 9.4pt; line-height: 1.3; }
+}
+/* v3.1 print layout (checked in a separate build by Runa Codex): avoids near-empty pages */
+@media print {
+  .references li { margin-bottom: 2.4mm; }
+  #s05 table.t:nth-of-type(2) { margin: 2mm 0; font-size: 8.7pt; break-inside: avoid; }
+  #s05 table.t:nth-of-type(2) caption { margin-bottom: 1mm; }
+  #s05 table.t:nth-of-type(2) th, #s05 table.t:nth-of-type(2) td { padding: .35mm 2mm; }
+  #s06b p { font-size: 9.6pt; line-height: 1.26; margin: 0 0 2mm; }
+  #s06b table.t { font-size: 8.7pt; margin: 3mm 0; }
+  #s06b table.t th, #s06b table.t td { padding: .8mm 1.5mm; }
+  #s06b h2 { margin-top: 0; }
+  .abstract p { font-size: 8.9pt; line-height: 1.24; margin-bottom: 1.6mm; }
+  .abstract { margin-top: 5mm; }
+  .subtitle { margin-bottom: 5mm; }
+  .eyebrow { margin-bottom: 6mm; }
+  .titlepage { padding-top: 2mm; display: block; }
+}
+/* v3.1 release review RR-001: the ten-column timing tables 6.2a/6.2b must fit the A4 text width */
+@media print {
+  #s06 table.t.small { font-size: 7.4pt; }
+  #s06 table.t.small th, #s06 table.t.small td { padding: .9mm .9mm; }
+  #s06 table.t.small th.num { white-space: normal; }
+  #s06 table.t.small td:first-child { min-width: 17mm; }
+}
+/* v3.1 release review round 2 (RR-007 text in 3.5): keep Section 3 from ending on a nearly blank page */
+@media print {
+  #s03 p, #s03 li { line-height: 1.4; }
+  #s05 table.t:first-of-type { break-inside: avoid; }   /* Table 5.1 after the new §5 listing */
+}
+
+/* Edition 3.2 title and contribution credits. */
+.titlepage .authors { line-height: 1.55; }
+.titlepage .review-credit {
+  font: 9pt/1.45 'DejaVu Sans', sans-serif;
+  color: #5b6270;
+  margin: 3.5mm 0 0;
+}
+.titlepage .langswitch { margin-top: 3mm; }
+.titlepage .langswitch a { text-decoration: underline; text-underline-offset: .15em; }
+#s08 table.t tr { break-inside: avoid; }
+@media print {
+  #contributions { break-before: page; margin-top: 0; }
+  #s08 table.t { break-inside: avoid; }
+  #s08 table.t th, #s08 table.t td { padding: .65mm 2mm; }
+  .titlepage .langswitch { display: none; }
+  .titlepage .abstract p { font-size: 10.4pt; line-height: 1.36; margin-bottom: 2mm; }
+}
+
+/* Author byline and separately identified AI roles. */
+.credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5mm 8mm;
+  border-top: 0.6pt solid #d5dbe4;
+  margin-top: 4mm;
+  padding-top: 3mm;
+  font: 9pt/1.45 'DejaVu Sans', sans-serif;
+}
+.credits p { margin: 0; }
+@media print {
+  .titlepage .review-credit { margin-top: 2.5mm; }
+  .titlepage .abstract { margin-top: 4mm; }
+}
+.paper-license {
+  margin: 3mm 0 0;
+  font: 8.5pt/1.35 'DejaVu Sans', sans-serif;
+  color: #5b6270;
+}
+@media print {
+  .titlepage .abstract p { font-size: 10.1pt; line-height: 1.31; }
+  .titlepage .paper-license { break-inside: avoid; }
+  #s04 p { line-height: 1.43; }
+  #s05b, #s06b, #s07, #s08 { break-before: auto; }
+  .references li { margin-bottom: 1.65mm; }
+  #s05 h2:nth-of-type(3) { break-before: auto; }
+  :lang(en) #s05 table.t:nth-of-type(4) + p { break-inside: avoid; }
+  :lang(en) #s05b p, :lang(en) #s05b li { line-height: 1.42; }
+  :lang(en) #s05b p { margin-bottom: 2.8mm; }
+  :lang(en) #s05b h2:nth-of-type(2) { break-before: page; margin-top: 0; }
+  #s06 h2:has(+ .tw) { break-after: avoid; }
+}
+.nowrap { white-space: nowrap; }

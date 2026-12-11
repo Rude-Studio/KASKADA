@@ -1,0 +1,44 @@
+<section id="s07">
+<h1>7. Ponowna ocena KASKADY</h1>
+<p>Ta sekcja zastępuje ocenę z wydania 2. Odpowiadamy na pytania postawione przy wydaniu 3, wyłącznie na podstawie wyników z Sekcji 5–6. Wynik jest w dużej części negatywny i tak go przedstawiamy.</p>
+
+<h2>7.1. Kiedy KASKADA ma rzeczywistą przewagę, a kiedy biblioteki są szybsze?</h2>
+<ul>
+<li><b>Względem aktualnego FLINT — nigdy w naszych pomiarach.</b> FLINT {{v_flint_nat}} skompilowany natywnie jest szybszy od obu trybów KASKADY na wszystkich ośmiu zbiorach (iloraz {{b6_nat_F_min}}–{{b6_nat_F_max}} dla F, {{b6_nat_D_min}}–{{b6_nat_D_max}} dla D). Dla 64-bitowych testów pierwszości FLINT <code>n_is_prime</code> jest właściwym wyborem tam, gdzie można go użyć.</li>
+<li><b>Względem FLINT {{v_flint_dist}} z pakietu dystrybucyjnego — częściowo.</b> Tryb F jest szybszy na siedmiu zbiorach ({{b6_dist_F_lo}}–{{b6_dist_F_hi}}×), tryb D tylko na półpierwszych ({{b6_dist_semi_D}}×) i liczbach pierwszych 32-bitowych ({{b6_dist_p32_D}}×). Ta przewaga zależy przede wszystkim od wersji biblioteki (Sekcja 6.5), a nie od własności algorytmu, i zanika po aktualizacji FLINT.</li>
+<li><b>Względem GMP i PARI — zawsze, ale to porównanie nie mierzy jakości algorytmu.</b> KASKADA F jest {{b6_F_other_min}}–{{b6_F_other_max}}× szybsza od <code>mpz_probab_prime_p</code> i <code>ispseudoprime</code>/<code>isprime</code>; te funkcje są ogólnymi testami dla liczb dowolnej wielkości, a iloraz łączy wpływ testu, reprezentacji danych i interfejsu (Sekcja 6.3).</li>
+<li><b>Tryb D jest zbędny.</b> Skoro oba tryby mają ten sam status dowodowy (Sekcja 5.6), a tryb D jest na 64-bitowych liczbach pierwszych {{b6_DF_p64}} raza wolniejszy, nie ma powodu go stosować poniżej <span class="m">2<sup>64</sup></span>.</li>
+</ul>
+
+<h2>7.2. Co jest znane, a co nasze</h2>
+<table class="t small"><caption>Tabela 7.1 (zaktualizowana). Klasyfikacja wkładu. „Znane” — opisane w literaturze lub stosowane w bibliotekach; „nasze” — wyprowadzone, zmierzone lub obliczone w tej pracy, bez gwarancji, że nikt wcześniej tego nie opublikował.</caption>
+<thead><tr><th style="width:36%">element</th><th style="width:16%">status</th><th>uwagi</th></tr></thead><tbody>
+<tr><td>filtr ostatniej cyfry, koła mod 30/210, reguły sum cyfr i bloków</td><td>znane</td><td>Tw. 3.1, 3.3, 3.4 — wyprowadzenia znanych faktów.</td></tr>
+<tr><td>granica reguł końcówkowych (Tw. 3.2), generator reguł blokowych z minimalną długością bloku (Tw. 3.6), oszacowanie rzadkości tanich reguł (Tw. 3.7)</td><td>nasze (systematyzacja)</td><td>pojedyncze reguły są znane; pierwszeństwa sformułowań nie badaliśmy systematycznie. Wydanie 3 poprawia błędny wniosek po Tw. 3.7 (E3).</td></tr>
+<tr><td>zbiór liczb pierwszych nie jest regularny (Tw. 3.9)</td><td>znane (wynik), dowód własny</td><td>klasyczny wynik teorii automatów.</td></tr>
+<tr><td>multiplikatywny test podzielności (Lemat 4.2), arytmetyka Montgomery'ego, Miller–Rabin, BPSW, extra-strong Lucas</td><td>znane</td><td>implementacje własne.</td></tr>
+<tr><td>reguła kosztowa głębokości sita (Tw. 4.3)</td><td>nasze (w tej postaci)</td><td>zasada „dzielenie próbne do progu kosztowego” jest praktyką; dokładnego sformułowania nie znaleźliśmy.</td></tr>
+<tr><td>W3a: silny test bazy 2 + tablica pseudopierwszych poniżej <span class="m">2<sup>32</sup></span></td><td><b>znane</b></td><td>idea tablicowania: Pomerance, Selfridge, Wagstaff [14]; ta sama konstrukcja w FLINT ≥ 3.4.0 [23, 26]; podobnie Forišek i Jančina [4]. Wydanie 2 nie cytowało FLINT (Z5). Nasza tablica jest wygenerowana niezależnie.</td></tr>
+<tr><td>wyczerpujące sprawdzenie kaskady względem sita na <span class="m">[0, 2<sup>36</sup>)</span></td><td>nasze (wynik obliczeniowy)</td><td>niezależnie potwierdzone przez recenzentkę (P2b) [28].</td></tr>
+<tr><td>KASKADA F i D na pełnej liście Feitsmy–Galwaya</td><td>nasze (obliczenie na cudzych danych)</td><td>dla pokrewnych wariantów podobne sprawdzenia raportują Baillie, Fiori, Wagstaff [19], dokumentacja PARI [29] i Math::Prime::Util [27]; nasz wynik jest niezależną replikacją dla tej konkretnej implementacji, nie nowym faktem matematycznym.</td></tr>
+<tr><td>ilościowy pomiar zniekształcenia przez powtarzanie małego zbioru w mikrobenchmarku</td><td>nasze (pomiar, jedna maszyna)</td><td>zjawisko jest znane w metodologii pomiarów; nowy jest tylko pomiar dla tych funkcji (Sekcja 6.4).</td></tr>
+<tr><td>certyfikaty Pocklingtona (W4)</td><td>znane</td><td>klasyczne kryterium; implementacja własna, test sabotażu (Sekcja 5.5).</td></tr>
+</tbody></table>
+<p><b>Faktyczna nowość naukowa</b> tej pracy jest skromna: systematyzacja reguł blokowych i ich granic (Sekcja 3), sformułowanie reguły kosztowej (Tw. 4.3) oraz zestaw jawnych, odtwarzalnych dowodów obliczeniowych i pomiarów. KASKADA jako algorytm nie jest nowym testem pierwszości i nie jest szybsza od aktualnego stanu techniki.</p>
+
+<h2>7.3. Które elementy mają wartość?</h2>
+<ul>
+<li><b>Matematyczną:</b> twierdzenia o granicach wzorców cyfrowych (Tw. 3.2, 3.6–3.9) odpowiadają na pytanie wyjściowe projektu: żaden skończony zbiór reguł cyfrowych nie rozstrzyga pierwszości.</li>
+<li><b>Algorytmiczną:</b> reguła kosztowa głębokości sita (Tw. 4.3) jest przenośna na inne implementacje; pomiar, że dla bazy 2 potęgowanie od prawej jest szybsze od wariantu z podwajaniem, jest wynikiem zależnym od architektury.</li>
+<li><b>Edukacyjną i metodologiczną:</b> warstwowa konstrukcja z jawnym statusem dowodowym każdej warstwy, pełny łańcuch weryfikacji (sito, lista Feitsmy–Galwaya, niezależny weryfikator recenzentki) oraz udokumentowany przykład, jak protokół mikrobenchmarku może odwrócić wniosek.</li>
+</ul>
+
+<h2>7.4. Czy możliwe są uzasadnione optymalizacje?</h2>
+<p>Wskazujemy kierunki, których <i>nie</i> wdrożyliśmy ani nie zmierzyliśmy, więc są hipotezami. (i) Zastąpienie testu Lucasa (lub siedmiu baz w trybie D) haszowaną tablicą świadków dla liczb przechodzących test bazy 2, jak w FLINT i u Forišeka i Jančiny [4]; to usuwa najdroższą część pracy dla liczb pierwszych, ale wymaga dużej tablicy wyprowadzonej z listy Feitsmy–Galwaya i jest powtórzeniem znanej konstrukcji. (ii) Wektoryzacja warstwy W1, którą lista zmian FLINT 3.5.0 wymienia jako jedno ze źródeł przyspieszenia [26]. (iii) Rezygnacja z trybu D. Każdą zmianę należałoby ocenić na świeżych korpusach według protokołu z Sekcji 6 i z zachowaniem obecnej implementacji jako punktu odniesienia; dostrajanie do korpusu testowego byłoby błędem metodologicznym, przed którym ostrzega Sekcja 6.4.</p>
+
+<h2>7.5. Czy są nowe zastosowania?</h2>
+<p>Nie wskazujemy zastosowania, w którym KASKADA byłaby lepsza od FLINT. Rozsądne, ale skromne zastosowania to: (a) materiał dydaktyczny o testach pierwszości z kompletem dowodów i weryfikacji; (b) niezależna implementacja kontrolna — kod o innej budowie niż FLINT, przydatny do krzyżowego sprawdzania innych implementacji poniżej <span class="m">2<sup>64</sup></span>; (c) użycie w środowisku, w którym nie można dołączyć FLINT, pod warunkiem rozstrzygnięcia licencji przez właściciela projektu. W żadnym z tych przypadków nie mierzyliśmy korzyści ilościowo.</p>
+
+<h2>7.6. Dalsze kierunki</h2>
+<p>Najcenniejsze następne kroki to: powtórzenie benchmarku na innej architekturze (Intel, ARM) i na kilku maszynach; odczyt liczników sprzętowych (chybione predykcje rozgałęzień, chybienia pamięci podręcznej) w eksperymencie z Sekcji 6.4; zbudowanie FLINT w kilku wersjach przy identycznych flagach, by oddzielić wpływ wersji od kompilacji; niezależna recenzja wydania 3.</p>
+</section>

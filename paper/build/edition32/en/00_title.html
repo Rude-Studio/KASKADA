@@ -1,0 +1,22 @@
+<header class="titlepage">
+<p class="publisher">RUDE STUDIO</p>
+<p class="eyebrow">Research Paper 001 · Edition 3.2</p>
+<h1>{{paper_title}}</h1>
+<p class="authors"><strong>Konrad Wybraniec</strong><br>Author &amp; Research Project Lead</p>
+<div class="credits">
+<p><strong>AI Research Contributors</strong><br>Runa (Claude) · Runa (Codex)</p>
+<p><strong>AI Research Reviewers</strong><br>Fable · Astra</p>
+</div>
+<p class="review-credit">No independent human peer review has taken place. The author takes responsibility for the final scientific content, including AI-assisted contributions.</p>
+<p class="langswitch"><a href="{{other_paper}}" lang="pl">Wersja polska</a></p>
+<div class="abstract">
+<h2>Abstract</h2>
+<p>KASKADA is a 64-bit primality test combining a sieve of small divisors, a base-2 strong probable-prime test, an exception table for smaller inputs and either an extra-strong Lucas test (mode F) or six additional Miller–Rabin bases (mode D) for larger inputs. In the reference configuration with sieve depth <span class="m"><i>k</i> = 64</span> and the canonical table of {{fg_exc}} exceptions, both modes rejected all {{fg_rows}} base-2 strong pseudoprimes below <span class="m">2<sup>64</sup></span> in the Feitsma–Galway list. This verifies classification across the unsigned 64-bit domain conditional on completeness of the list and correctness of the implementation, whose arithmetic was tested. The released C interface enforces the reference configuration.</p>
+<p>Paired benchmarks on AMD and Astra’s independent replication on Intel found FLINT {{v_flint_nat}} faster than both KASKADA modes on all eight tested input sets in both configurations. The earlier advantage against packaged FLINT {{v_flint_dist}} was partly reproducible. In matched builds on AMD, the change in FLINT version accounted for most of the observed difference. For random 32-bit inputs, repeatedly timing the same small input set reduced measured times more for KASKADA than for FLINT. The benchmarks timed the implementation from release 3.</p>
+<p>KASKADA combines established primality tests. The scientific contribution is limited to systematising digit rules and their limits, deriving and calibrating a known cost threshold for trial division, computational verification, and documenting how the measurement protocol affects the comparison.</p>
+<p><strong>Keywords</strong> · primality testing, Miller–Rabin, Lucas sequences, strong pseudoprimes, computational verification, benchmark replication.</p>
+</div>
+<p class="paper-license">Copyright (c) 2026 Konrad Wybraniec. The manuscript and original figures are available under CC BY 4.0 to the extent rights can be granted. Project code is under MIT. See the <a href="../../LICENSING.md">licensing scope</a> (LICENSING.md).</p>
+<p class="paper-license">Contact · <a href="mailto:konrad.wybraniec@gmail.com">konrad.wybraniec@gmail.com</a><br>
+GitHub · <a href="https://github.com/Rude-Studio/KASKADA">https://github.com/Rude-Studio/KASKADA</a></p>
+</header>

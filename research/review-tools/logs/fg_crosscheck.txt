@@ -1,0 +1,10 @@
+a8db0d43c9b04cb1f9d19fc9a87da779c420a6d88f6c2c7b87cde377a7e1f7fe  <external>/2-SPRP-2-to-64.zip
+published SHA-256 on mirror page (<external>/miller-rabin.html): a8db0d43c9b04cb1f9d19fc9a87da779c420a6d88f6c2c7b87cde377a7e1f7fe
+md5 member: c9e5180ad35d4948df846a9ae0666bab *2-SPRP-2-to-64.txt
+md5 computed: c9e5180ad35d4948df846a9ae0666bab  -
+entries=31894014 parse_errors=0 order_violations=0 first=2047 last=18446744066047760377 below_2^32=2314 even=0
+own base-2 strong test failures=0  not shown composite by own MR(12 bases)=0  perfect squares=2
+own extra-strong Lucas (P=3,4,..): passes=0 no-parameter=0 max P=101  sanity on 3 primes=ok
+KASKADA F accepted=0  KASKADA D accepted=0  exception table entries loaded=1937
+verdict=PASS
+exit=0

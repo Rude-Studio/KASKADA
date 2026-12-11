@@ -1,0 +1,4 @@
+295c295
+< /* D: deterministic MR with first 12 primes (valid n < 3.3e24, so all 64-bit) */
+---
+> /* D: deterministic MR with first 12 primes (valid n < 318665857834031151167461 ~ 3.19e23 [Sorenson-Webster psi_12], so all 64-bit; v3 erratum E9: v2 said 3.3e24, which is psi_13) */

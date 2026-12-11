@@ -1,0 +1,21 @@
+exception table entries: 1937
+n<3e6: disagreements with trial division = 0
+n=2047                   mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=1373653                mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=25326001               mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=3215031751             mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=2152302898747          mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=3474749660383          mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=341550071728321        mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=3825123056546413051    mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=1122004669633          mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=4759123141             mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=1000000016000000063    mr2=0 mr7=0 mr12=0 bpsw=0 kas=0
+n=18446744073709551615   mr2=0 mr7=0 mr12=0 bpsw=0 kas=0
+n=4294967295             mr2=0 mr7=0 mr12=0 bpsw=0 kas=0
+n=561                    mr2=0 mr7=0 mr12=0 bpsw=0 kas=0
+n=1105                   mr2=0 mr7=0 mr12=0 bpsw=0 kas=0
+n=18446744073709551557   mr2=1 mr7=1 mr12=1 bpsw=1 kas=1
+n=4294967291             mr2=1 mr7=1 mr12=1 bpsw=1 kas=1
+n=4294967297             mr2=1 mr7=0 mr12=0 bpsw=0 kas=0
+n=18446744030759878681   mr2=0 mr7=0 mr12=0 bpsw=0 kas=0

@@ -1,0 +1,163 @@
+{
+  "benchmark": "production-primality-v2",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "logical_cpu_count": 12,
+  "load_average_before_run": [
+    2.56591796875,
+    4.6884765625,
+    3.64794921875
+  ],
+  "load_average_after_run": [
+    2.60107421875,
+    4.66015625,
+    3.64404296875
+  ],
+  "cpu_affinity": [
+    3
+  ],
+  "benchmark_process_wall_seconds": 4.835,
+  "benchmark_process_cpu_seconds": 4.8336,
+  "benchmark_process_involuntary_context_switches": 34,
+  "compiler": "15.2.0",
+  "compiler_flags": [
+    "-O3",
+    "-march=native",
+    "-fno-lto",
+    "-fopenmp"
+  ],
+  "threads": 1,
+  "warmup": "one untimed pass per algorithm/dataset/layer",
+  "repetitions": 9,
+  "samples_per_dataset": 2500,
+  "compiler_command": [
+    "/usr/bin/gcc",
+    "-O3",
+    "-march=native",
+    "-fno-lto",
+    "-fopenmp",
+    "-I/home/runner/projects/rude-studio-2/studio/state/jobs/1123e4514245/duo/workspace/work/deps/extracted/usr/include",
+    "-I/home/runner/projects/rude-studio-2/studio/state/jobs/1123e4514245/duo/workspace/work/deps/extracted/usr/include/x86_64-linux-gnu",
+    "-L/home/runner/projects/rude-studio-2/studio/state/jobs/1123e4514245/duo/workspace/work/deps/extracted/usr/lib/x86_64-linux-gnu",
+    "-Wl,-rpath,$ORIGIN/../../work/deps/extracted/usr/lib/x86_64-linux-gnu",
+    "-o",
+    "/home/runner/projects/rude-studio-2/studio/state/jobs/1123e4514245/duo/workspace/work/bench/library_bench",
+    "/home/runner/projects/rude-studio-2/studio/state/jobs/1123e4514245/duo/workspace/work/bench/library_bench.c",
+    "-lflint",
+    "-lpari",
+    "-lmpfr",
+    "-lgmp",
+    "-lm",
+    "-pthread"
+  ],
+  "dependency_packages": [
+    {
+      "package_version": "libgmp10 2:6.3.0+dfsg-5ubuntu2",
+      "url": "http://archive.ubuntu.com/ubuntu/pool/main/g/gmp/libgmp10_6.3.0+dfsg-5ubuntu2_amd64.deb",
+      "license": "GPL-2+ or LGPL-3+",
+      "sha256": "a9bbe9d4a4bcd5875bbd0f53e67c379bc881d1c1a80522d51dfb4b107cc31819",
+      "integrity": "SHA-256 matches Ubuntu signed apt Packages metadata and downloaded .deb"
+    },
+    {
+      "package_version": "libgmp-dev 2:6.3.0+dfsg-5ubuntu2",
+      "url": "http://archive.ubuntu.com/ubuntu/pool/main/g/gmp/libgmp-dev_6.3.0+dfsg-5ubuntu2_amd64.deb",
+      "license": "GPL-2+ or LGPL-3+",
+      "sha256": "b43e38f2d5ae4aa38471e1b3f90ed63e96c2ce614ffe496cdcd72f9944e87a4a",
+      "integrity": "SHA-256 matches Ubuntu signed apt Packages metadata and downloaded .deb"
+    },
+    {
+      "package_version": "libflint-dev 3.4.0-1",
+      "url": "http://archive.ubuntu.com/ubuntu/pool/universe/f/flint/libflint-dev_3.4.0-1_amd64.deb",
+      "license": "LGPL-2.1+",
+      "sha256": "23109f7bca9be54a5dc84d84ef8d0dcb02b16440d6d4c1646d13b10bc0225965",
+      "integrity": "SHA-256 matches Ubuntu signed apt Packages metadata and downloaded .deb"
+    },
+    {
+      "package_version": "libflint22 3.4.0-1",
+      "url": "http://archive.ubuntu.com/ubuntu/pool/universe/f/flint/libflint22_3.4.0-1_amd64.deb",
+      "license": "LGPL-2.1+",
+      "sha256": "d91e5e8cf82305748a9df32f391ccc6b2f89ec729245dccfc551b51728d4766a",
+      "integrity": "SHA-256 matches Ubuntu signed apt Packages metadata and downloaded .deb"
+    },
+    {
+      "package_version": "libpari-dev 2.17.3-1",
+      "url": "http://archive.ubuntu.com/ubuntu/pool/universe/p/pari/libpari-dev_2.17.3-1_amd64.deb",
+      "license": "GPL-2+",
+      "sha256": "9f2b1cb34b8d533efc795b2622c9f5ef1ffad5de5d8fd2c201450da2495eed21",
+      "integrity": "SHA-256 matches Ubuntu signed apt Packages metadata and downloaded .deb"
+    },
+    {
+      "package_version": "libpari-gmp-tls9 2.17.3-1",
+      "url": "http://archive.ubuntu.com/ubuntu/pool/universe/p/pari/libpari-gmp-tls9_2.17.3-1_amd64.deb",
+      "license": "GPL-2+",
+      "sha256": "aa095b43aeeb50fd954ecf44dc6fd8f163be080016ec3329f1bb3436e2eff408",
+      "integrity": "SHA-256 matches Ubuntu signed apt Packages metadata and downloaded .deb"
+    },
+    {
+      "package_version": "libmpfr-dev 4.2.2-3",
+      "url": "http://archive.ubuntu.com/ubuntu/pool/main/m/mpfr4/libmpfr-dev_4.2.2-3_amd64.deb",
+      "license": "LGPL-3+",
+      "sha256": "249eb64e3eb242c2c74b253570712284ae8549a2da97943d08fbd71a6446afd8",
+      "integrity": "SHA-256 matches Ubuntu signed apt Packages metadata and downloaded .deb"
+    },
+    {
+      "package_version": "libmpfr6 4.2.2-3",
+      "url": "http://archive.ubuntu.com/ubuntu/pool/main/m/mpfr4/libmpfr6_4.2.2-3_amd64.deb",
+      "license": "LGPL-3+",
+      "sha256": "74defa71b7f81d66b103afccfce750ad356976696b40c96c846ddc956fcfe937",
+      "integrity": "SHA-256 matches Ubuntu signed apt Packages metadata and downloaded .deb"
+    },
+    {
+      "package_version": "pari-gp 2.17.3-1",
+      "url": "http://archive.ubuntu.com/ubuntu/pool/universe/p/pari/pari-gp_2.17.3-1_amd64.deb",
+      "license": "GPL-2+",
+      "sha256": "aa6cd21f3f3da37bf561c60c3997b0f6b7f2662fa8fe1854f92146ac24b8b389",
+      "integrity": "SHA-256 matches Ubuntu signed apt Packages metadata and downloaded .deb"
+    }
+  ],
+  "source_docs": {
+    "GMP": "https://gmplib.org/manual/Number-Theoretic-Functions",
+    "FLINT word-size": "https://flintlib.org/download/flint-3.4.0.pdf",
+    "PARI/GP": "https://pari.math.u-bordeaux.fr/dochtml/html/Basic_number_theory.html"
+  },
+  "upstream_sources": {
+    "GMP": {
+      "version": "6.3.0",
+      "url": "https://gmplib.org/download/gmp/gmp-6.3.0.tar.xz",
+      "license": "GPL-2+ or LGPL-3+"
+    },
+    "FLINT": {
+      "version": "3.4.0",
+      "url": "https://flintlib.org/download/flint-3.4.0.tar.gz",
+      "license": "LGPL-2.1+"
+    },
+    "PARI/GP": {
+      "version": "2.17.3",
+      "url": "https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-2.17.3.tar.gz",
+      "license": "GPL-2+"
+    },
+    "MPFR": {
+      "version": "4.2.2",
+      "url": "https://www.mpfr.org/mpfr-4.2.2/mpfr-4.2.2.tar.xz",
+      "license": "LGPL-3+"
+    }
+  },
+  "api_settings": {
+    "KASKADA_D": "Mode D, 64 odd-prime divisibility filters, MR base 2 + six Sinclair bases above 2^32; exact through uint64 by the documented v1 bound.",
+    "KASKADA_F": "Mode F, 64 odd-prime filters, MR base 2 + extra-strong Lucas above 2^32; probable-prime test, no mathematical determinism claim for all uint64.",
+    "FLINT_n_is_prime": "3.4.0 n_is_prime(ulong), deterministic for all word-size values (uint64 on this ABI).",
+    "FLINT_n_is_probabprime": "3.4.0 probable-prime word API. The 3.4.0 manual says its BPSW-based test was exhaustively checked through 2^64; retain the probable-test label because the API is not a proof interface.",
+    "GMP": "6.3.0 mpz_probab_prime_p(mpz_srcptr,int); reps=24,25,32,50; result 0/1/2 mapped to composite/nonzero.",
+    "PARI_ispseudoprime0": "2.17.3 gispseudoprime(GEN,0), BPSW-style probable-prime API with small-prime division through 101.",
+    "PARI_isprime0": "2.17.3 gisprime(GEN,0), rigorous primality decision.",
+    "layers": "kernel reuses preconverted library input objects; end_to_end includes uint64->mpz or uint64->GEN conversion. KASKADA and FLINT expose direct word APIs, so only one layer is applicable.",
+    "oracle": "PARI gisprime(...,0) and FLINT n_is_prime label/cross-check all corpus values before timing; a separate pure-Python implementation of deterministic Miller-Rabin with the first 12 prime bases independently checks all labels. All benchmark functions are compared outside timed sections.",
+    "independent_oracle_source": "Sorenson and Webster, Strong pseudoprimes to twelve prime bases: https://arxiv.org/abs/1509.00864"
+  },
+  "timing_scope": "Single-thread, same process, deterministic corpus order, wall-clock CLOCK_MONOTONIC_RAW; medians and quartile spread across repeated full passes.",
+  "limitations": [
+    "One machine and one benchmark session; environment may have other Studio workloads.",
+    "Short fixture sets for hard pseudoprimes and boundaries are correctness probes only, excluded from speed rankings.",
+    "GMP and PARI end-to-end columns include per-call input conversion but do not allocate/free one object per invocation; this reflects reusable caller-owned object APIs."
+  ]
+}

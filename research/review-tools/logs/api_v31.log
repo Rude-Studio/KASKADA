@@ -1,0 +1,21 @@
+v3 header SHA-256=18bfe339f74dc713420fff6b6913368f0e034788ac44d150d31f39e551b36559
+table SHA-256=b389bcc2d90fa2154f1cccbeaae1d0db58107f12d2e727c71e14caa8f786423c; 1937 ordered values; exact embedded match
+invalid files in order: missing, empty, short_word, short_table, trailing, swapped, changed_sorted, big_endian
+v3: 390937 at k=63 and 514447 without T accepted by both modes (reproduced)
+invalid table file 1: rejected and active configuration invalidated
+invalid table file 2: rejected and active configuration invalidated
+invalid table file 3: rejected and active configuration invalidated
+invalid table file 4: rejected and active configuration invalidated
+invalid table file 5: rejected and active configuration invalidated
+invalid table file 6: rejected and active configuration invalidated
+invalid table file 7: rejected and active configuration invalidated
+invalid table file 8: rejected and active configuration invalidated
+v3.1: invalid init is fail-closed in both modes; explicit status preserves output on error
+v3.1, v3 and independent division-based MR12 agree: 18 edges, 100000 small, 1937 T, 100000 seeded uint64
+example 2 rc=0: F: prime; D: prime
+example 514447 rc=0: F: not prime; D: not prime
+example 18446744073709551557 rc=0: F: prime; D: prime
+example 18446744073709551615 rc=0: F: not prime; D: not prime
+example rc=2: configuration error: expected the canonical little-endian exc32.bin
+example rc=2: invalid uint64 value
+runner exit=0

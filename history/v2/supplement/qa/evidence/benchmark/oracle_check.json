@@ -1,0 +1,9 @@
+{
+  "oracle": "pure-Python Miller-Rabin using arbitrary-precision pow and the first 12 prime bases",
+  "deterministic_bound": 318665857834031151167461,
+  "maximum_corpus_value": 18446744073709551615,
+  "inputs_checked": 24128,
+  "pari_flint_python_disagreements": 0,
+  "disagreements": [],
+  "source": "Sorenson and Webster, Strong pseudoprimes to twelve prime bases, https://arxiv.org/abs/1509.00864"
+}

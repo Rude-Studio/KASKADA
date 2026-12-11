@@ -1,0 +1,22 @@
+<section id="sc1">
+<h1>Appendix C. Resolution of the comments on release 3 (Astra)</h1>
+<p>Summary. The full response with evidence, commands and test results: <code>review/RESPONSE_ASTRA.en.md</code>; the A01–A18 acceptance matrix: <code>review/RESOLUTION.md</code>. The response to the review of release 2 (Appendix B) is unchanged.</p>
+<table class="t small"><caption>Table C.1. Comments of the release-3 review and their resolution.</caption>
+<thead><tr><th>comment (review section)</th><th>status</th><th>where</th></tr></thead><tbody>
+<tr><td>§2, §8 — k ≠ 64 and missing <span class="m"><i>T</i></span> (390,937, 514,447)</td><td>accepted, fixed</td><td>Def. 4.1, Remark 4.1a, Thms 4.6/4.8; API and regression tests (Section 5.9)</td></tr>
+<tr><td>§2 — semantics of 0/1, W2, early acceptances, Jacobi, F→D, six bases, W4</td><td>accepted, fixed</td><td>Def. 4.1, Thm 4.8 and proof, §4.5.2</td></tr>
+<tr><td>§4 — “always” in §5.5, 565-bit Proth number</td><td>accepted, fixed</td><td>§5.5; regression test (Section 5.9)</td></tr>
+<tr><td>§4 — verifier schema, broad <code>except</code></td><td>accepted, fixed</td><td>verifier contract, negative tests (Section 5.9)</td></tr>
+<tr><td>§3 — PASS on empty input of the second scanner</td><td>accepted, fixed</td><td>new run and negative tests (Section 5.9)</td></tr>
+<tr><td>§3–4 — MR7 vs cascade scan, shared REDC, P2/P2b, loops</td><td>accepted</td><td>§§5.1, 5.2, 5.6, 5.7, Table 7.1</td></tr>
+<tr><td>§1, §8 — priority of the threshold (Maurer, HAC 4.45)</td><td>accepted</td><td>§4.3, Table 7.1, §7.2–7.3</td></tr>
+<tr><td>§1 — Thm 3.6 for <span class="m"><i>p</i> = 2</span>, densities, class of patterns, arithmetic</td><td>accepted</td><td>§3.3, Thm 3.6, §3.5</td></tr>
+<tr><td>§1, §8 — cost model, 424 bits, 1.61, source of the Lucas parameters</td><td>accepted</td><td>§4.3, §4.5.2</td></tr>
+<tr><td>§4, §7 — P3 window bounds, E6, <code>verify_errata.py</code></td><td>accepted, fixed</td><td>§5.2, §5.8, the script reads the log</td></tr>
+<tr><td>§5–6 — Intel replication</td><td>accepted, included</td><td>Section 6.6, <code>research/replication-intel/</code></td></tr>
+<tr><td>§5–6 — statistics, “always/never”, 22.7×, causality</td><td>accepted</td><td>§§6.1, 6.3, 6.5, 7.1, 7.6</td></tr>
+<tr><td>§3, §7 — list addresses, REPRODUCE, Appendix A, future work</td><td>accepted</td><td>Appendix A.2, §7.6, <code>REPRODUCE.md</code></td></tr>
+<tr><td>§7 — <code>check_parallel.py</code>, PDF printing without a private tool</td><td>accepted, fixed</td><td><code>paper/build/</code></td></tr>
+<tr><td>§8 — imprint, metadata, rights to the review materials</td><td>accepted; rights decisions — owner</td><td>title page, §8.2, <code>THIRD_PARTY.md</code></td></tr>
+</tbody></table>
+</section>

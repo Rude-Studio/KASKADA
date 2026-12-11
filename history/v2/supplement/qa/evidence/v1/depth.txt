@@ -1,0 +1,23 @@
+ablation (base-2 test incl. setup): primes: right-to-left 223.1 ns, left-to-right with doubling 307.8 ns; semiprimes: right-to-left 217.2 ns, left-to-right 310.5 ns
+calibration: c_f (one multiplicative divisibility test) = 0.250 ns;  C_MR2 (Montgomery init + base-2 SPRP, 64-bit) = 223.1 ns;  ratio R = C_MR2/c_f = 893
+extra-strong Lucas on 64-bit primes (incl. setup): L = 359.9 ns;  prime share of mixed set: pi = 0.0456
+model: E_k = c_f * sum_{j<=k} s_{j-1} + s_k * C_MR2 + pi * L   (s_j = prod_{i<=j}(1-1/p_i) over odd primes)
+depth k | last prime | measured mixed (ns) | model mixed (ns) | measured primes (ns) | measured semiprimes (ns)
+    0 |     2 |    237.52 |    239.49 |    579.54 |    219.17
+    1 |     3 |    166.70 |    165.38 |    580.30 |    220.02
+    2 |     5 |    138.63 |    135.80 |    580.29 |    220.22
+    3 |     7 |    122.79 |    118.94 |    580.89 |    220.75
+    5 |    13 |    107.33 |    102.76 |    581.75 |    221.66
+    8 |    23 |     95.89 |     90.44 |    583.07 |    223.18
+   12 |    41 |     93.13 |     82.50 |    582.89 |    222.73
+   16 |    59 |     89.18 |     77.73 |    582.79 |    221.91
+   24 |    97 |     84.23 |     72.23 |    584.02 |    223.27
+   32 |   137 |     82.84 |     69.06 |    585.17 |    224.30
+   48 |   227 |     78.74 |     65.60 |    591.99 |    230.92
+   64 |   313 |     77.36 |     63.73 |    595.69 |    234.68
+   96 |   509 |     76.10 |     61.98 |    604.27 |    243.00
+  128 |   727 |     75.96 |     61.35 |    612.00 |    250.85
+  192 |  1171 |     76.98 |     61.45 |    628.40 |    270.40
+  256 |  1621 |     77.36 |     62.34 |    644.65 |    283.21
+  384 |  2659 |     80.89 |     65.03 |    676.94 |    319.48
+  512 |  3673 |     84.30 |     68.21 |    713.18 |    351.23

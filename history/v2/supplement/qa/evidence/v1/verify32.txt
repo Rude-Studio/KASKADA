@@ -1,0 +1,5 @@
+verify to 2^32, KDEPTH=64 (last sieve prime 313), 12 threads
+pass A: 26.8s  primes<=2^32: 203280221   composites passing MR2 (odd, no pre-filter): 2314   primes failing MR2: 0
+  table (composite, survives cascade, passes MR2, < 2^32): 1937 entries
+pass B: 18.7s  KASKADA vs sieve on every integer < 2^32: mismatches = 0 (primes counted 203280221)
+        mode D (seven Sinclair bases) vs sieve on every integer < 2^32: mismatches = 0

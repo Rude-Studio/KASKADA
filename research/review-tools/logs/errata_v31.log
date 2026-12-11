@@ -1,0 +1,12 @@
+E3   PASS  k<=5: [3, 7, 11, 13, 37, 41, 73, 101, 137, 271, 9091]; k=6: [9901]; k=7: [239, 4649, 909091]; k(17)=8, k(19)=9 -> 'all others need >= 8 digits' is false
+E4   PASS  64th odd prime = 313 (label '<= 311' omits the last sieving prime)
+E4   PASS  no_factor set: 2500 numbers, none divisible by any odd prime <= 313; divisible by 317: 8
+E5   PASS  3 widths x 3000 = 9000 random integers, 2 rules each -> 18000 checks
+E6   PASS  3 run(s) read; inclusive windows: [(18446744073575333887, 18446744073709551614), (9223372036787666944, 9223372036921884671), (4227858432, 4362076159), (4611686018360279040, 4611686018494496767), (18446744069347475456, 18446744069481693183)]; UINT64_MAX outside the first window: True
+E7   PASS  random32: median FLINT/KD = 1.085, exact MW p = 0.182 (first->last KD rep 46.1->33.9 ns); prime32: ratio 1.082, p = 0.0000. Caveat: repetitions are serially correlated, p is only indicative
+E8   PASS  R = 223.1/0.25 = 892, log10 R = 2.95 (~3 orders, not 2)
+E9   PASS  psi12 = 318665857834031151167461 (3.187e+23) passes 12 bases: True; psi13 = 3.317e+24 passes 13 bases: True; primelab.h says 3.3e24
+E10  PASS  127.0/79.3 = 1.602; 117.6/79.3 = 1.483
+E11  PASS  library_bench.c prints a literal 'flint=3.4.0'; flint_version is never read
+E12  PASS  53 files in v2 supplement, none with a sabotage script/log
+failed checks: 0

@@ -1,0 +1,16 @@
+FLINT=3.6.0 GMP=6.3.0 PARI=[2, 17, 4] gcc=15.2.0 cpu=3 series=0 n=100000 seed=264bb039fde96f93
+MPU=0.75 (Perl XS)
+FLINT=3.6.0 GMP=6.3.0 PARI=[2, 17, 4] gcc=15.2.0 cpu=3 series=1 n=100000 seed=b638993d1103abd4
+MPU=0.75 (Perl XS)
+FLINT=3.6.0 GMP=6.3.0 PARI=[2, 17, 4] gcc=15.2.0 cpu=3 series=2 n=100000 seed=3460995cd42bf4c1
+MPU=0.75 (Perl XS)
+FLINT=3.6.0 GMP=6.3.0 PARI=[2, 17, 4] gcc=15.2.0 cpu=3 series=3 n=100000 seed=ead2855f7d1bc9a6
+MPU=0.75 (Perl XS)
+FLINT=3.6.0 GMP=6.3.0 PARI=[2, 17, 4] gcc=15.2.0 cpu=3 series=4 n=100000 seed=4cf0f0e8842932ab
+MPU=0.75 (Perl XS)
+FLINT=3.6.0 GMP=6.3.0 PARI=[2, 17, 4] gcc=15.2.0 cpu=3 series=5 n=100000 seed=5a66dd597cde2b36
+MPU=0.75 (Perl XS)
+FLINT=3.6.0 GMP=6.3.0 PARI=[2, 17, 4] gcc=15.2.0 cpu=3 series=6 n=100000 seed=60ecd7b9d126295c
+MPU=0.75 (Perl XS)
+FLINT=3.6.0 GMP=6.3.0 PARI=[2, 17, 4] gcc=15.2.0 cpu=3 series=7 n=100000 seed=81abf3744568856d
+MPU=0.75 (Perl XS)

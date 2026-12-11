@@ -1,0 +1,60 @@
+{
+  "api": {
+    "v3_k63_390937_F": 1,
+    "v3_k63_390937_D": 1,
+    "v3_noT_514447_F": 1,
+    "v3_noT_514447_D": 1,
+    "tests_total": 201955,
+    "tests_failed": 0,
+    "bad_configs_checked": 24,
+    "false_accepts": 0
+  },
+  "scan": {
+    "zip_sha256": "a8db0d43c9b04cb1f9d19fc9a87da779c420a6d88f6c2c7b87cde377a7e1f7fe",
+    "txt_sha256": "3bf87f9a7fb5f64d0635534bdaee2b1e494f76d85596dcca678dc13e91cd6302",
+    "txt_md5": "c9e5180ad35d4948df846a9ae0666bab",
+    "rows": 31894014,
+    "first": 2047,
+    "last": 18446744066047760377,
+    "below_2_32": 2314,
+    "table_entries": 1937,
+    "own_lucas_checked": 31894012,
+    "missing_param": 0,
+    "accepted_f": 0,
+    "accepted_d": 0,
+    "negative_cases": 19,
+    "negative_rejected": 19,
+    "exit_code": 0
+  },
+  "pocklington": {
+    "proth_bits": 565,
+    "v3_certify_none": true,
+    "witness233_verify": true,
+    "tests_total": 5,
+    "tests_failed": 0,
+    "format_error_cases": 24,
+    "deep_cert_levels": 3
+  },
+  "p3_windows": [
+    [
+      18446744073575333887,
+      18446744073709551614
+    ],
+    [
+      9223372036787666944,
+      9223372036921884671
+    ],
+    [
+      4227858432,
+      4362076159
+    ],
+    [
+      4611686018360279040,
+      4611686018494496767
+    ],
+    [
+      18446744069347475456,
+      18446744069481693183
+    ]
+  ]
+}

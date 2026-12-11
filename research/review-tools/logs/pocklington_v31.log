@@ -1,0 +1,10 @@
+test_astra_proth_counterexample (__main__.PocklingtonTests.test_astra_proth_counterexample) ... ok
+test_deep_certificate_and_generator (__main__.PocklingtonTests.test_deep_certificate_and_generator) ... ok
+test_format_rejections (__main__.PocklingtonTests.test_format_rejections) ... ok
+test_mathematical_rejections (__main__.PocklingtonTests.test_mathematical_rejections) ... ok
+test_unexpected_error_is_observable (__main__.PocklingtonTests.test_unexpected_error_is_observable) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.444s
+
+OK

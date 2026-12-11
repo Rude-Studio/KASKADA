@@ -1,0 +1,205 @@
+<section id="s06">
+<h1>6. Porównanie z bibliotekami: nowy protokół (wydanie 3)</h1>
+<p>Sekcja zastępuje Sekcję 6 wydania 2, której protokół recenzentka słusznie zakwestionowała (uwagi Z1–Z3): ten sam zbiór 2500 liczb był mierzony jedenaście razy z rzędu, a FLINT pochodził z jednej, dystrybucyjnej kompilacji wersji 3.4.0. Pomiary zaprojektowała, wykonała i podsumowała Runa (Codex); wnioski w tekście są generowane z <code>research/benchmark/results.json</code> i chronione asercjami w skrypcie generującym, a drugą Runę traktujemy jako recenzentkę tych danych. Wyniki wydania 2 pozostają w <code>history/v2/</code> jako historyczne.</p>
+<h2>6.1. Protokół</h2>
+<ul>
+<li><b>Korpusy.</b> Osiem zbiorów (losowe nieparzyste 32/48/64-bit, liczby pierwsze 32/48/64-bit, półpierwsze <span class="m"><i>p</i><i>q</i></span> z 31- i 32-bitowych liczb pierwszych, 64-bitowe liczby bez dzielnika ≤ 313) po <b>100 000 liczb</b>. W każdej z <b>8 serii</b> wszystkie zbiory generowane są <b>na nowo</b> z nowego, zapisanego ziarna; w obrębie serii wszystkie metody dostają identyczne dane (sumy SHA-256 korpusów są zapisane i identyczne w obu konfiguracjach).</li>
+<li><b>Kolejność.</b> Kolejność zbiorów w serii jest losowana, a kolejność metod rotowana między seriami i zbiorami (plan zrównoważony); konfiguracje „dystrybucyjna” i „natywna” są uruchamiane naprzemiennie (ABBA).</li>
+<li><b>Rozgrzewka.</b> Przed każdym mierzonym przebiegiem metoda przetwarza 1024 osobne liczby tego samego typu; nie wchodzą one do pomiaru.</li>
+<li><b>Wyrocznia per element.</b> Każda odpowiedź każdej metody jest porównywana z niezależnym testem Millera–Rabina z 12 bazami (deterministycznym poniżej <span class="m">3,19 · 10<sup>23</sup></span>); łącznie {{b6_elements}} porównań w {{b6_measurements}} pomiarach, <b>0 rozbieżności</b>.</li>
+<li><b>Warstwy.</b> „Kernel” mierzy sam test na danych przygotowanych w formacie biblioteki (<code>mpz_t</code>, <code>GEN</code>); „end-to-end” obejmuje konwersję z <code>uint64_t</code>. Math::Prime::Util mierzymy przez interfejs Perla (wywołanie z narzutem interpretera), więc jego czasy nie są porównywalne z kernelami C i podajemy je tylko jako kontekst.</li>
+<li><b>Środowisko.</b> AMD Ryzen 5 5600H, jeden wątek przypięty do rdzenia 3, GCC 15.2.0 z <code>-O3 -march=native</code> dla harnessu i KASKADY. Telemetria: mediana obciążenia (load1) {{b6_load_dist}} / {{b6_load_nat}}, mediana częstotliwości rdzenia {{b6_freq_dist}} / {{b6_freq_nat}} GHz (dystr. / natyw.), stosunek czasu ściennego do czasu CPU wątku {{b6_wall}}.</li>
+<li><b>Statystyka.</b> Dla każdej serii liczymy iloraz czasów <span class="m"><i>t</i><sub>biblioteka</sub> / <i>t</i><sub>KASKADA</sub></span> (sparowany w serii); raportujemy medianę ośmiu ilorazów i 95-procentowy przedział bootstrapowy mediany (8192 losowania). Iloraz &gt; 1 oznacza, że KASKADA jest szybsza. Przyjmujemy próg praktycznej równoważności ±5 %: różnicę nazywamy przewagą tylko wtedy, gdy mediana przekracza próg, a cały przedział leży po jednej stronie 1. Przedział percentylowy z ośmiu serii na jednej maszynie opisuje zmienność w obrębie tej sesji pomiarowej; nie mierzy zmienności między dniami ani platformami i nie daje łącznego pokrycia wszystkich porównań (doprecyzowanie wydania 3.1). Próg jest konwencją; rozrzut między konfiguracjami kompilacji (Tabela 6.3) jest od niego większy.</li>
+</ul>
+<h2>6.2. Konfiguracje bibliotek i ich gwarancje</h2>
+<div class="tw"><table class="t small"><caption>Tabela 6.1. Badane funkcje, wersje odczytane z załadowanych bibliotek oraz udokumentowana gwarancja dla <span class="m"><i>n</i> &lt; 2<sup>64</sup></span> (uwaga Z3).</caption><thead><tr><th>funkcja</th><th>dystrybucyjna</th><th>natywna</th><th>gwarancja poniżej 2<sup>64</sup> i jej źródło</th></tr></thead><tbody>
+<tr><td>KASKADA D / F</td><td>GCC 15.2.0, <code>-O3 -march=native</code></td><td>to samo</td><td>dokładna pod warunkiem kompletności listy Feitsmy–Galwaya; nasz skan (Sekcja 5.6)</td></tr>
+<tr><td>FLINT <code>n_is_prime</code></td><td>{{v_flint_dist}} (pakiet Ubuntu)</td><td>{{v_flint_nat}} ze źródeł, <code>-O3 -march=native</code>, bez asemblera</td><td>dokładna; dokumentacja FLINT: silny test bazy 2 + lista Feitsmy–Galwaya [23, 26]</td></tr>
+<tr><td>FLINT <code>n_is_probabprime</code></td><td>{{v_flint_dist}}: osobna implementacja (wariant BPSW)</td><td>{{v_flint_nat}}: „przestarzała”, tylko wywołuje <code>n_is_prime</code></td><td>dokładna wg dokumentacji/źródeł; w 3.6.0 identyczna z <code>n_is_prime</code></td></tr>
+<tr><td>GMP <code>mpz_probab_prime_p</code></td><td>{{v_gmp}}</td><td>to samo GMP</td><td>BPSW + (reps − 24) rund MR. GMP deklaruje pewność („2”) tylko do 35 · 2<sup>46</sup>; powyżej zwraca „prawdopodobnie pierwsza” (domyślne ustawienie <code>GMP_BPSW_NOFALSEPOSITIVES_UPTO_64BITS = 0</code> w <code>mpz/millerrabin.c</code>) [8, 24]. Sonda na tej kompilacji: 2<sup>64</sup> − 59 → 1 (<code>research/benchmark/gmp_return_probe.c</code>). Dla standardowego BPSW nie są znane kontrprzykłady poniżej 2<sup>64</sup>, ale tego wariantu nie sprawdzaliśmy na liście. W porównaniu z wyrocznią liczy się decyzja 0 / nie-0</td></tr>
+<tr><td>PARI <code>ispseudoprime(x,0)</code></td><td>{{v_pari_dist}}</td><td>{{v_pari_nat}} ze źródeł, z GMP dystrybucyjnym</td><td>dokładna; dokumentacja: „wszystkie liczby złożone ≤ 2<sup>64</sup> wykrywane” [29]</td></tr>
+<tr><td>PARI <code>isprime(x,0)</code></td><td>{{v_pari_dist}}</td><td>{{v_pari_nat}}</td><td>dowód (dla tak małych liczb: BPSW, dokładny poniżej 2<sup>64</sup>) [22]</td></tr>
+<tr><td>MPU <code>is_prime</code></td><td>Math::Prime::Util {{v_mpu}} (XS, Perl)</td><td>to samo</td><td>dokładna poniżej 2<sup>64</sup> wg dokumentacji (MR bazy 2 + prawie extra-strong Lucas) [27]</td></tr>
+</tbody></table></div>
+<p><b>Wniosek dla klasyfikacji (Z3).</b> FLINT, PARI i (warunkowo) KASKADA w obu trybach są poniżej <span class="m">2<sup>64</sup></span> dokładne. Gwarancje FLINT i PARI podajemy za ich dokumentacją, która powołuje się na sprawdzenia oparte na liście Feitsmy–Galwaya; naszego skanu nie przenosimy na ich ścieżki kodu (np. <code>n_is_probabprime</code> w FLINT 3.4.0 używa dla części liczb testu Fermata i Fibonacciego). Jedynie GMP deklaruje dla części tego zakresu tylko wynik „prawdopodobnie pierwsza”; w naszych pomiarach także GMP nie dała żadnej błędnej odpowiedzi. Podział wydania 2 na „klasę D” (porównania z deterministycznymi testami) i „klasę F/PRP” (porównania z testami probabilistycznymi) był więc podziałem według nazw interfejsów, nie gwarancji, i go wycofujemy. Właściwym punktem odniesienia dla <i>obu</i> trybów KASKADY jest najszybsza dokładna funkcja, czyli FLINT <code>n_is_prime</code>. Porównania z GMP i PARI pozostawiamy, bo odpowiadają typowemu użyciu tych bibliotek, ale ich funkcje wykonują dodatkową pracę (wiele rund, ogólna arytmetyka wielkich liczb), która w PARI nie zwiększa pewności, a w GMP daje jedynie dodatkowe oszacowanie probabilistyczne dla <span class="m"><i>n</i> &lt; 2<sup>64</sup></span>.</p>
+<h2>6.3. Wyniki</h2>
+<div class="tw"><table class="t small"><caption>Tabela 6.2a. Konfiguracja dystrybucyjna (FLINT {{v_flint_dist}}, PARI {{v_pari_dist}}): mediana czasu jednego testu w ns (8 serii × 100 000 liczb; kernel, dla MPU — wywołanie z Perla).</caption><thead><tr><th>zbiór</th><th class="num">K-D</th><th class="num">K-F</th><th class="num">FLINT prime</th><th class="num">FLINT probab</th><th class="num">GMP 25</th><th class="num">GMP 50</th><th class="num">PARI pseudo</th><th class="num">PARI isprime</th><th class="num">MPU (Perl)</th></tr></thead><tbody>
+<tr><td>losowe nieparzyste 32-bit</td><td class="num">42</td><td class="num">42</td><td class="num">38</td><td class="num">241</td><td class="num">236</td><td class="num">236</td><td class="num">78</td><td class="num">78</td><td class="num">111</td></tr>
+<tr><td>losowe nieparzyste 48-bit</td><td class="num">112</td><td class="num">69</td><td class="num">82</td><td class="num">350</td><td class="num">251</td><td class="num">251</td><td class="num">142</td><td class="num">142</td><td class="num">137</td></tr>
+<tr><td>losowe nieparzyste 64-bit</td><td class="num">122</td><td class="num">79</td><td class="num">94</td><td class="num">373</td><td class="num">295</td><td class="num">697</td><td class="num">176</td><td class="num">176</td><td class="num">154</td></tr>
+<tr><td>pierwsze 32-bit</td><td class="num">136</td><td class="num">134</td><td class="num">145</td><td class="num">576</td><td class="num">2 032</td><td class="num">2 049</td><td class="num">429</td><td class="num">432</td><td class="num">200</td></tr>
+<tr><td>pierwsze 48-bit</td><td class="num">1 153</td><td class="num">469</td><td class="num">502</td><td class="num">849</td><td class="num">3 100</td><td class="num">3 076</td><td class="num">856</td><td class="num">858</td><td class="num">525</td></tr>
+<tr><td>pierwsze 64-bit</td><td class="num">1 513</td><td class="num">603</td><td class="num">639</td><td class="num">1 152</td><td class="num">4 741</td><td class="num">13 691</td><td class="num">1 132</td><td class="num">1 138</td><td class="num">680</td></tr>
+<tr><td>półpierwsze 31×32 bity</td><td class="num">235</td><td class="num">237</td><td class="num">332</td><td class="num">328</td><td class="num">334</td><td class="num">334</td><td class="num">456</td><td class="num">456</td><td class="num">313</td></tr>
+<tr><td>64-bit bez dzielnika ≤ 313</td><td class="num">542</td><td class="num">328</td><td class="num">395</td><td class="num">535</td><td class="num">1 351</td><td class="num">3 452</td><td class="num">630</td><td class="num">634</td><td class="num">411</td></tr>
+</tbody></table></div>
+<div class="tw"><table class="t small"><caption>Tabela 6.2b. Konfiguracja natywna (FLINT {{v_flint_nat}}, PARI {{v_pari_nat}}): mediana czasu jednego testu w ns (8 serii × 100 000 liczb; kernel, dla MPU — wywołanie z Perla).</caption><thead><tr><th>zbiór</th><th class="num">K-D</th><th class="num">K-F</th><th class="num">FLINT prime</th><th class="num">FLINT probab</th><th class="num">GMP 25</th><th class="num">GMP 50</th><th class="num">PARI pseudo</th><th class="num">PARI isprime</th><th class="num">MPU (Perl)</th></tr></thead><tbody>
+<tr><td>losowe nieparzyste 32-bit</td><td class="num">43</td><td class="num">42</td><td class="num">30</td><td class="num">30</td><td class="num">235</td><td class="num">235</td><td class="num">79</td><td class="num">79</td><td class="num">110</td></tr>
+<tr><td>losowe nieparzyste 48-bit</td><td class="num">113</td><td class="num">70</td><td class="num">55</td><td class="num">56</td><td class="num">253</td><td class="num">252</td><td class="num">139</td><td class="num">139</td><td class="num">137</td></tr>
+<tr><td>losowe nieparzyste 64-bit</td><td class="num">122</td><td class="num">79</td><td class="num">70</td><td class="num">70</td><td class="num">294</td><td class="num">697</td><td class="num">172</td><td class="num">172</td><td class="num">155</td></tr>
+<tr><td>pierwsze 32-bit</td><td class="num">136</td><td class="num">134</td><td class="num">99</td><td class="num">99</td><td class="num">2 053</td><td class="num">2 037</td><td class="num">430</td><td class="num">432</td><td class="num">201</td></tr>
+<tr><td>pierwsze 48-bit</td><td class="num">1 152</td><td class="num">467</td><td class="num">328</td><td class="num">326</td><td class="num">3 077</td><td class="num">3 082</td><td class="num">843</td><td class="num">846</td><td class="num">526</td></tr>
+<tr><td>pierwsze 64-bit</td><td class="num">1 517</td><td class="num">603</td><td class="num">456</td><td class="num">458</td><td class="num">4 747</td><td class="num">13 688</td><td class="num">1 115</td><td class="num">1 120</td><td class="num">676</td></tr>
+<tr><td>półpierwsze 31×32 bity</td><td class="num">236</td><td class="num">234</td><td class="num">221</td><td class="num">222</td><td class="num">335</td><td class="num">334</td><td class="num">442</td><td class="num">440</td><td class="num">314</td></tr>
+<tr><td>64-bit bez dzielnika ≤ 313</td><td class="num">541</td><td class="num">327</td><td class="num">290</td><td class="num">287</td><td class="num">1 358</td><td class="num">3 461</td><td class="num">614</td><td class="num">613</td><td class="num">411</td></tr>
+</tbody></table></div>
+<p class="note small">Skróty: K-D = KASKADA D; K-F = KASKADA F; FLINT prime = FLINT <code>n_is_prime</code>; FLINT probab = FLINT <code>n_is_probabprime</code>; GMP 25 = GMP <code>mpz_probab_prime_p</code>, reps 25; GMP 50 = GMP, reps 50; PARI pseudo = PARI <code>ispseudoprime(x,0)</code>; PARI isprime = PARI <code>isprime(x,0)</code>; MPU (Perl) = MPU <code>is_prime</code> (Perl).</p>
+<div class="tw"><table class="t small"><caption>Tabela 6.3. Iloraz <span class="m"><i>t</i><sub>FLINT n_is_prime</sub> / <i>t</i><sub>KASKADA</sub></span>: mediana z 8 serii i 95-procentowy przedział bootstrapowy. Iloraz &gt; 1 — szybsza KASKADA; tło zielone: KASKADA szybsza o więcej niż 5 % w całym przedziale; tło szare: FLINT szybszy o więcej niż 5 % w całym przedziale; bez tła: różnica w granicach ±5 % lub niepewna.</caption><thead><tr><th>zbiór</th><th class="num">dystr.: D</th><th class="num">dystr.: F</th><th class="num">natyw.: D</th><th class="num">natyw.: F</th></tr></thead><tbody>
+<tr><td>losowe nieparzyste 32-bit</td><td class="num lwin">0,90 <small>[0,88; 0,92]</small></td><td class="num lwin">0,91 <small>[0,91; 0,93]</small></td><td class="num lwin">0,69 <small>[0,68; 0,71]</small></td><td class="num lwin">0,71 <small>[0,71; 0,71]</small></td></tr>
+<tr><td>losowe nieparzyste 48-bit</td><td class="num lwin">0,73 <small>[0,73; 0,74]</small></td><td class="num kwin">1,18 <small>[1,15; 1,18]</small></td><td class="num lwin">0,49 <small>[0,48; 0,49]</small></td><td class="num lwin">0,79 <small>[0,78; 0,80]</small></td></tr>
+<tr><td>losowe nieparzyste 64-bit</td><td class="num lwin">0,78 <small>[0,77; 0,78]</small></td><td class="num kwin">1,20 <small>[1,19; 1,20]</small></td><td class="num lwin">0,57 <small>[0,57; 0,58]</small></td><td class="num lwin">0,88 <small>[0,88; 0,90]</small></td></tr>
+<tr><td>pierwsze 32-bit</td><td class="num kwin">1,07 <small>[1,06; 1,09]</small></td><td class="num kwin">1,08 <small>[1,08; 1,09]</small></td><td class="num lwin">0,73 <small>[0,72; 0,74]</small></td><td class="num lwin">0,74 <small>[0,73; 0,75]</small></td></tr>
+<tr><td>pierwsze 48-bit</td><td class="num lwin">0,44 <small>[0,43; 0,44]</small></td><td class="num kwin">1,07 <small>[1,07; 1,08]</small></td><td class="num lwin">0,28 <small>[0,28; 0,29]</small></td><td class="num lwin">0,70 <small>[0,70; 0,70]</small></td></tr>
+<tr><td>pierwsze 64-bit</td><td class="num lwin">0,42 <small>[0,42; 0,42]</small></td><td class="num kwin">1,06 <small>[1,05; 1,06]</small></td><td class="num lwin">0,30 <small>[0,30; 0,30]</small></td><td class="num lwin">0,76 <small>[0,76; 0,77]</small></td></tr>
+<tr><td>półpierwsze 31×32 bity</td><td class="num kwin">1,41 <small>[1,39; 1,42]</small></td><td class="num kwin">1,40 <small>[1,40; 1,41]</small></td><td class="num lwin">0,94 <small>[0,93; 0,95]</small></td><td class="num lwin">0,94 <small>[0,94; 0,96]</small></td></tr>
+<tr><td>64-bit bez dzielnika ≤ 313</td><td class="num lwin">0,73 <small>[0,73; 0,74]</small></td><td class="num kwin">1,21 <small>[1,20; 1,22]</small></td><td class="num lwin">0,53 <small>[0,53; 0,54]</small></td><td class="num lwin">0,88 <small>[0,88; 0,89]</small></td></tr>
+</tbody></table></div>
+<figure class="fig"><svg viewBox="0 0 640 408" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="t(FLINT) / t(KASKADA)" font-family="DejaVu Sans, sans-serif" font-size="10">
+<line x1="190.0" x2="190.0" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="190.0" x2="190.0" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="190.0" y="378" text-anchor="middle" fill="#5b6270">0,25</text>
+<line x1="246.9" x2="246.9" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="246.9" x2="246.9" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="246.9" y="378" text-anchor="middle" fill="#5b6270">0,33</text>
+<line x1="332.0" x2="332.0" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="332.0" x2="332.0" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="332.0" y="378" text-anchor="middle" fill="#5b6270">0,5</text>
+<line x1="392.0" x2="392.0" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="392.0" x2="392.0" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="392.0" y="378" text-anchor="middle" fill="#5b6270">0,67</text>
+<line x1="428.3" x2="428.3" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="428.3" x2="428.3" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="428.3" y="378" text-anchor="middle" fill="#5b6270">0,8</text>
+<line x1="474.0" x2="474.0" y1="28" y2="180" stroke="#5b6270" stroke-width="1.2"/>
+<line x1="474.0" x2="474.0" y1="214" y2="366" stroke="#5b6270" stroke-width="1.2"/>
+<text x="474.0" y="378" text-anchor="middle" fill="#5b6270">1</text>
+<line x1="519.7" x2="519.7" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="519.7" x2="519.7" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="519.7" y="378" text-anchor="middle" fill="#5b6270">1,25</text>
+<line x1="557.1" x2="557.1" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="557.1" x2="557.1" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="557.1" y="378" text-anchor="middle" fill="#5b6270">1,5</text>
+<line x1="616.0" x2="616.0" y1="28" y2="180" stroke="#e3e6ea" stroke-width="0.8"/>
+<line x1="616.0" x2="616.0" y1="214" y2="366" stroke="#e3e6ea" stroke-width="0.8"/>
+<text x="616.0" y="378" text-anchor="middle" fill="#5b6270">2</text>
+<text x="480.0" y="392" fill="#5b6270">szybsza KASKADA →</text>
+<text x="468.0" y="392" text-anchor="end" fill="#5b6270">← szybszy FLINT</text>
+<text x="190" y="22" font-weight="bold" fill="#2a3340">konfiguracja dystrybucyjna (FLINT {{v_flint_dist}})</text>
+<text x="182" y="41.5" text-anchor="end" fill="#3d4652">losowe nieparzyste 32-bit</text>
+<g><title>KASKADA D, losowe nieparzyste 32-bit: 0,90 [0,88; 0,92]</title><line x1="447.3" x2="457.1" y1="34" y2="34" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="451.5" cy="34" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, losowe nieparzyste 32-bit: 0,91 [0,91; 0,93]</title><line x1="455.0" x2="459.1" y1="41" y2="41" stroke="#eb6834" stroke-width="2"/>
+<rect x="451.9" y="37.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="60.5" text-anchor="end" fill="#3d4652">losowe nieparzyste 48-bit</text>
+<g><title>KASKADA D, losowe nieparzyste 48-bit: 0,73 [0,73; 0,74]</title><line x1="408.9" x2="412.0" y1="53" y2="53" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="410.1" cy="53" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, losowe nieparzyste 48-bit: 1,18 [1,15; 1,18]</title><line x1="503.4" x2="508.7" y1="60" y2="60" stroke="#eb6834" stroke-width="2"/>
+<rect x="504.1" y="56.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="79.5" text-anchor="end" fill="#3d4652">losowe nieparzyste 64-bit</text>
+<g><title>KASKADA D, losowe nieparzyste 64-bit: 0,78 [0,77; 0,78]</title><line x1="420.2" x2="423.1" y1="72" y2="72" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="421.9" cy="72" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, losowe nieparzyste 64-bit: 1,20 [1,19; 1,20]</title><line x1="509.7" x2="512.0" y1="79" y2="79" stroke="#eb6834" stroke-width="2"/>
+<rect x="507.2" y="75.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="98.5" text-anchor="end" fill="#3d4652">pierwsze 32-bit</text>
+<g><title>KASKADA D, pierwsze 32-bit: 1,07 [1,06; 1,09]</title><line x1="486.6" x2="491.0" y1="91" y2="91" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="488.0" cy="91" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, pierwsze 32-bit: 1,08 [1,08; 1,09]</title><line x1="490.0" x2="492.4" y1="98" y2="98" stroke="#eb6834" stroke-width="2"/>
+<rect x="486.8" y="94.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="117.5" text-anchor="end" fill="#3d4652">pierwsze 48-bit</text>
+<g><title>KASKADA D, pierwsze 48-bit: 0,44 [0,43; 0,44]</title><line x1="303.2" x2="304.6" y1="110" y2="110" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="303.6" cy="110" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, pierwsze 48-bit: 1,07 [1,07; 1,08]</title><line x1="487.0" x2="489.1" y1="117" y2="117" stroke="#eb6834" stroke-width="2"/>
+<rect x="484.3" y="113.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="136.5" text-anchor="end" fill="#3d4652">pierwsze 64-bit</text>
+<g><title>KASKADA D, pierwsze 64-bit: 0,42 [0,42; 0,42]</title><line x1="296.4" x2="297.8" y1="129" y2="129" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="297.2" cy="129" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, pierwsze 64-bit: 1,06 [1,05; 1,06]</title><line x1="484.6" x2="486.2" y1="136" y2="136" stroke="#eb6834" stroke-width="2"/>
+<rect x="481.3" y="132.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="155.5" text-anchor="end" fill="#3d4652">półpierwsze 31×32 bity</text>
+<g><title>KASKADA D, półpierwsze 31×32 bity: 1,41 [1,39; 1,42]</title><line x1="541.6" x2="545.4" y1="148" y2="148" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="544.2" cy="148" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, półpierwsze 31×32 bity: 1,40 [1,40; 1,41]</title><line x1="542.4" x2="543.9" y1="155" y2="155" stroke="#eb6834" stroke-width="2"/>
+<rect x="539.2" y="151.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="174.5" text-anchor="end" fill="#3d4652">64-bit bez dzielnika ≤ 313</text>
+<g><title>KASKADA D, 64-bit bez dzielnika ≤ 313: 0,73 [0,73; 0,74]</title><line x1="408.1" x2="412.2" y1="167" y2="167" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="409.5" cy="167" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, 64-bit bez dzielnika ≤ 313: 1,21 [1,20; 1,22]</title><line x1="510.7" x2="514.0" y1="174" y2="174" stroke="#eb6834" stroke-width="2"/>
+<rect x="509.3" y="170.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="190" y="208" font-weight="bold" fill="#2a3340">konfiguracja natywna (FLINT {{v_flint_nat}})</text>
+<text x="182" y="227.5" text-anchor="end" fill="#3d4652">losowe nieparzyste 32-bit</text>
+<g><title>KASKADA D, losowe nieparzyste 32-bit: 0,69 [0,68; 0,71]</title><line x1="394.7" x2="404.4" y1="220" y2="220" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="398.8" cy="220" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, losowe nieparzyste 32-bit: 0,71 [0,71; 0,71]</title><line x1="402.7" x2="404.1" y1="227" y2="227" stroke="#eb6834" stroke-width="2"/>
+<rect x="399.8" y="223.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="246.5" text-anchor="end" fill="#3d4652">losowe nieparzyste 48-bit</text>
+<g><title>KASKADA D, losowe nieparzyste 48-bit: 0,49 [0,48; 0,49]</title><line x1="323.5" x2="328.7" y1="239" y2="239" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="326.0" cy="239" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, losowe nieparzyste 48-bit: 0,79 [0,78; 0,80]</title><line x1="422.9" x2="428.2" y1="246" y2="246" stroke="#eb6834" stroke-width="2"/>
+<rect x="421.5" y="242.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="265.5" text-anchor="end" fill="#3d4652">losowe nieparzyste 64-bit</text>
+<g><title>KASKADA D, losowe nieparzyste 64-bit: 0,57 [0,57; 0,58]</title><line x1="358.1" x2="362.5" y1="258" y2="258" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="359.6" cy="258" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, losowe nieparzyste 64-bit: 0,88 [0,88; 0,90]</title><line x1="447.1" x2="451.5" y1="265" y2="265" stroke="#eb6834" stroke-width="2"/>
+<rect x="443.8" y="261.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="284.5" text-anchor="end" fill="#3d4652">pierwsze 32-bit</text>
+<g><title>KASKADA D, pierwsze 32-bit: 0,73 [0,72; 0,74]</title><line x1="406.4" x2="412.3" y1="277" y2="277" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="409.6" cy="277" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, pierwsze 32-bit: 0,74 [0,73; 0,75]</title><line x1="409.3" x2="414.2" y1="284" y2="284" stroke="#eb6834" stroke-width="2"/>
+<rect x="408.8" y="280.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="303.5" text-anchor="end" fill="#3d4652">pierwsze 48-bit</text>
+<g><title>KASKADA D, pierwsze 48-bit: 0,28 [0,28; 0,29]</title><line x1="214.0" x2="217.2" y1="296" y2="296" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="216.7" cy="296" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, pierwsze 48-bit: 0,70 [0,70; 0,70]</title><line x1="399.5" x2="401.7" y1="303" y2="303" stroke="#eb6834" stroke-width="2"/>
+<rect x="396.4" y="299.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="322.5" text-anchor="end" fill="#3d4652">pierwsze 64-bit</text>
+<g><title>KASKADA D, pierwsze 64-bit: 0,30 [0,30; 0,30]</title><line x1="227.4" x2="229.3" y1="315" y2="315" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="228.1" cy="315" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, pierwsze 64-bit: 0,76 [0,76; 0,77]</title><line x1="416.6" x2="419.4" y1="322" y2="322" stroke="#eb6834" stroke-width="2"/>
+<rect x="413.1" y="318.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="341.5" text-anchor="end" fill="#3d4652">półpierwsze 31×32 bity</text>
+<g><title>KASKADA D, półpierwsze 31×32 bity: 0,94 [0,93; 0,95]</title><line x1="460.2" x2="463.7" y1="334" y2="334" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="461.4" cy="334" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, półpierwsze 31×32 bity: 0,94 [0,94; 0,96]</title><line x1="461.2" x2="464.9" y1="341" y2="341" stroke="#eb6834" stroke-width="2"/>
+<rect x="458.2" y="337.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<text x="182" y="360.5" text-anchor="end" fill="#3d4652">64-bit bez dzielnika ≤ 313</text>
+<g><title>KASKADA D, 64-bit bez dzielnika ≤ 313: 0,53 [0,53; 0,54]</title><line x1="343.6" x2="346.9" y1="353" y2="353" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="345.8" cy="353" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/></g>
+<g><title>KASKADA F, 64-bit bez dzielnika ≤ 313: 0,88 [0,88; 0,89]</title><line x1="446.9" x2="450.6" y1="360" y2="360" stroke="#eb6834" stroke-width="2"/>
+<rect x="444.5" y="356.2" width="7.6" height="7.6" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></g>
+<g transform="translate(190,398)"><circle cx="5" cy="-3" r="4" fill="#2a78d6"/><text x="14" y="1" fill="#3d4652">KASKADA D</text><rect x="100" y="-7" width="7.6" height="7.6" fill="#eb6834"/><text x="113" y="1" fill="#3d4652">KASKADA F</text></g>
+</svg><figcaption>Rysunek 6.1. Iloraz czasu FLINT <code>n_is_prime</code> do czasu KASKADY (skala logarytmiczna; kreski — 95-procentowy przedział bootstrapowy; po prawej od linii 1 szybsza KASKADA). Kółka: tryb D, kwadraty: tryb F. Te same dane co Tabela 6.3.</figcaption></figure>
+<p><b>FLINT a KASKADA.</b> W konfiguracji natywnej (FLINT {{v_flint_nat}}) FLINT <code>n_is_prime</code> jest szybszy od obu trybów KASKADY na <b>wszystkich ośmiu</b> zbiorach: iloraz wynosi {{b6_nat_F_min}}–{{b6_nat_F_max}} dla trybu F i {{b6_nat_D_min}}–{{b6_nat_D_max}} dla trybu D; na żadnym zbiorze KASKADA nie jest istotnie szybsza. W konfiguracji dystrybucyjnej (FLINT {{v_flint_dist}}, ta sama wersja co w wydaniu 2) obraz jest podobny do wydania 2: KASKADA D wygrywa tylko na półpierwszych ({{b6_dist_semi_D}}×) i na liczbach pierwszych 32-bitowych ({{b6_dist_p32_D}}×), a KASKADA F jest szybsza od FLINT na siedmiu zbiorach ({{b6_dist_F_lo}}–{{b6_dist_F_hi}}×), lecz nie na losowych 32-bitowych. W wersji {{v_flint_nat}} funkcja <code>n_is_probabprime</code> ma ten sam czas co <code>n_is_prime</code> (różnica &lt; 3 % na każdym zbiorze), zgodnie z dokumentacją.</p>
+<p><b>GMP i PARI.</b> KASKADA F jest od nich szybsza na wszystkich zbiorach, {{b6_F_other_min}}–{{b6_F_other_max}}× w konfiguracji natywnej (Tabela 6.4; w dystrybucyjnej {{b31_F_other_dist_min}}–{{b31_F_other_dist_max}}×); największy iloraz dotyczy GMP z <code>reps = 50</code> (do 26 dodatkowych rund Millera–Rabina po BPSW) na liczbach pierwszych 64-bitowych ({{b6_gmp50_p64}}×). Ta wartość dotyczy jednego parametru, jednej warstwy pomiaru i jednego zbioru; nie uogólniamy jej na całą bibliotekę GMP. Funkcja <code>mpz_probab_prime_p</code> z parametrem 25 lub 50 nie wykonuje na każdym wejściu odpowiednio 25 lub 50 nowych rund Millera–Rabina [24]. Iloraz łączy wpływ samego testu oraz reprezentacji danych i ogólnego interfejsu dla liczb dowolnej wielkości; tych składników nie rozdzielamy, więc nie traktujemy go jako miary jakości algorytmu KASKADY. Czasy warstw end-to-end i kernel różnią się dla GMP i PARI o mniej niż 3 %; obie warstwy mają różny ślad pamięciowy, więc nie jest to czysty pomiar narzutu konwersji, ale żaden wniosek od niego nie zależy. Math::Prime::Util przez interfejs Perla potrzebuje {{b6_mpu_r64}} ns na losową liczbę 64-bitową i {{b6_mpu_p64}} ns na liczbę pierwszą 64-bitową; bez pomiaru warstwy C nie da się oddzielić kosztu testu od kosztu wywołania.</p>
+<div class="tw"><table class="t small"><caption>Tabela 6.4. Konfiguracja natywna: iloraz <span class="m"><i>t</i><sub>biblioteka</sub> / <i>t</i><sub>KASKADA F</sub></span> dla GMP i PARI (mediana z 8 serii; wszystkie przedziały ufności leżą powyżej 1).</caption><thead><tr><th>zbiór</th><th class="num">GMP 25</th><th class="num">GMP 50</th><th class="num">PARI pseudo</th><th class="num">PARI isprime</th></tr></thead><tbody>
+<tr><td>losowe nieparzyste 32-bit</td><td class="num">5,58</td><td class="num">5,60</td><td class="num">1,88</td><td class="num">1,88</td></tr>
+<tr><td>losowe nieparzyste 48-bit</td><td class="num">3,62</td><td class="num">3,60</td><td class="num">1,99</td><td class="num">2,01</td></tr>
+<tr><td>losowe nieparzyste 64-bit</td><td class="num">3,71</td><td class="num">8,80</td><td class="num">2,17</td><td class="num">2,18</td></tr>
+<tr><td>pierwsze 32-bit</td><td class="num">15,25</td><td class="num">15,14</td><td class="num">3,21</td><td class="num">3,23</td></tr>
+<tr><td>pierwsze 48-bit</td><td class="num">6,56</td><td class="num">6,57</td><td class="num">1,80</td><td class="num">1,81</td></tr>
+<tr><td>pierwsze 64-bit</td><td class="num">7,88</td><td class="num">22,72</td><td class="num">1,85</td><td class="num">1,86</td></tr>
+<tr><td>półpierwsze 31×32 bity</td><td class="num">1,42</td><td class="num">1,42</td><td class="num">1,88</td><td class="num">1,88</td></tr>
+<tr><td>64-bit bez dzielnika ≤ 313</td><td class="num">4,17</td><td class="num">10,61</td><td class="num">1,89</td><td class="num">1,88</td></tr>
+</tbody></table></div>
+<h2>6.4. Wpływ protokołu: powtarzanie danych, ziarno i kolejność</h2>
+<p><b>Ponowne użycie małego zbioru (Z1).</b> W osobnym eksperymencie (12 prób, konfiguracja dystrybucyjna) mierzyliśmy jedenaście kolejnych przebiegów po 2500 liczb: albo ten sam zbiór za każdym razem (jak w wydaniu 2), albo nowe liczby w każdym przebiegu. Na losowych liczbach 32-bitowych mediana czasu powtarzanego zbioru stanowi {{b6_reuse_D32}} czasu dla świeżych liczb w przypadku KASKADY D, {{b6_reuse_F32}} dla KASKADY F i {{b6_reuse_FL32}} dla FLINT. Powtarzanie danych nie tylko zaniża czasy, lecz robi to <i>nierówno</i>, na korzyść KASKADY — aż do odwrócenia wyniku: iloraz <span class="m"><i>t</i><sub>FLINT</sub> / <i>t</i><sub>KASKADA D</sub></span> wynosi {{b6_rev_fresh}} dla świeżych danych i {{b6_rev_rep}} dla powtarzanego zbioru, z tym samym kierunkiem we wszystkich 12 próbach każdego wariantu. To wyjaśnia, dlaczego wydanie 2 widziało przewagę KASKADY D na losowych 32-bitowych, której nowy protokół nie potwierdza. Dane są zgodne z hipotezą, że predyktor rozgałęzień i pamięć podręczna „uczą się” krótkiego zbioru (kaskada podzielności ma wiele rozgałęzień zależnych od danych), ale nie mierzyliśmy liczników sprzętowych, więc nie rozdzielamy tych mechanizmów.</p>
+<p><b>Ziarno i kolejność (analiza <code>bench3.c</code>).</b> Harness recenzentki generował zbiory 100 000 liczb raz, ze stałym ziarnem, i mierzył metody w stałej kolejności. Sprawdziliśmy cztery warianty (stałe/nowe ziarno × stała/rotowana kolejność) na zbiorach losowych 32- i 64-bitowych oraz liczbach pierwszych 64-bitowych: mediany ilorazów FLINT/KASKADA różnią się między wariantami o najwyżej {{b6_spread}} %. Dla zbiorów tej wielkości ani stałe ziarno, ani stała kolejność nie wpłynęły istotnie na wynik, więc te słabości protokołu <code>bench3.c</code> nie unieważniają wniosku recenzentki.</p>
+<p><b>Częstotliwość i obciążenie.</b> Częstotliwość rdzenia i obciążenie systemu rejestrowaliśmy przy każdym pomiarze (mediany w Sekcji 6.1); czas ścienny był praktycznie równy czasowi CPU wątku, co wskazuje, że pomiary nie zawierały znaczącego czasu poza procesorem (nie dowodzi to jednak braku jakiegokolwiek wywłaszczenia). Nie kontrolowaliśmy trybu boost procesora; rozrzut częstotliwości wchodzi do rozrzutu serii i do przedziałów ufności.</p>
+<h2>6.5. Skąd rozbieżność między wydaniem 2 a recenzją?</h2>
+<p>Wydanie 2 (FLINT 3.4.0 z pakietu, procesor AMD Zen 3, powtarzany zbiór 2500 liczb) widziało przewagę KASKADY D na półpierwszych i liczbach 32-bitowych oraz przewagę KASKADY F nad FLINT o 6–45 %. Recenzentka (FLINT 3.6.0 z pakietu <code>python-flint</code>, maszyna wirtualna z procesorem Intel Xeon, zbiory 100 000 liczb) widziała przewagę FLINT na wszystkich zbiorach. Nasze eksperymenty pozwalają rozdzielić część czynników:</p>
+<ul>
+<li><b>Protokół.</b> Powtarzanie małego zbioru zaniża czasy KASKADY bardziej niż FLINT (Sekcja 6.4); wyjaśnia to przewagę na losowych 32-bitowych, ale nie pozostałe różnice — przy nowym protokole i FLINT {{v_flint_dist}} przewagi na półpierwszych i przewaga trybu F nadal występują.</li>
+<li><b>Wersja i kompilacja FLINT.</b> Na tym samym procesorze, z tymi samymi danymi i tym samym protokołem, zamiana FLINT {{v_flint_dist}} (pakiet) na FLINT {{v_flint_nat}} (kompilacja natywna) wystarcza, by FLINT był szybszy na wszystkich zbiorach (przy wersji {{v_flint_dist}} KASKADA D była szybsza na 2, a KASKADA F na 7 z 8 zbiorów). Aby rozdzielić wersję i kompilację, Runa (Codex) zbudowała dodatkowo FLINT 3.4.0 ze źródeł z tymi samymi flagami co 3.6.0 i zmierzyła trzy biblioteki na tych samych korpusach (Tabela 6.5, <code>research/benchmark/matched_flint.json</code>). Sama kompilacja natywna FLINT 3.4.0 zmienia czas <code>n_is_prime</code> o niewiele (iloraz {{b6_mbld_min}}–{{b6_mbld_max}}), natomiast przejście z 3.4.0 na 3.6.0 przy identycznych flagach skraca go wyraźnie (iloraz {{b6_mver_min}}–{{b6_mver_max}} na wszystkich zbiorach). Na tej maszynie i przy tych flagach zmiana wersji daje więc większy efekt niż sposób budowy, na każdym z ośmiu zbiorów; porównanie pakietu z kompilacją natywną 3.4.0 obejmuje sposób budowy i pakietowania i nie izoluje pojedynczej flagi; zgadza się to z listą zmian FLINT 3.5.0, która opisuje przyspieszenie <code>n_is_prime</code> o 20–50 % [26], ale nie przypisujemy efektu żadnej konkretnej zmianie w kodzie.</li>
+<li><b>Sprzęt.</b> Sami nie mieliśmy dostępu do procesora Intel. Zewnętrzna replikacja recenzentki wydania 3 na Intel Xeon (Sekcja 6.6), z FLINT 3.6.0 z pakietu Debiana, dała ten sam kierunek wszystkich 16 median co nasza konfiguracja natywna. Różnice sprzętu, binariów i harnessu nie pozwalają przypisać różnic wartości samemu procesorowi. Do wyjaśnienia rozbieżności między wydaniem 2 a recenzją wystarcza to, że na tej samej maszynie zamiana FLINT 3.4.0 z pakietu na natywnie zbudowany 3.6.0 odwraca ranking, a dopasowane kompilacje przypisują większą część tej zmiany wersji niż sposobowi budowy; nie formułujemy wniosku przyczynowego co do sprzętu.</li>
+</ul>
+<p><b>Odpowiedź.</b> Na naszej maszynie, przy tym samym protokole i tych samych danych, wystarczy zamienić FLINT 3.4.0 z pakietu na natywnie zbudowany 3.6.0, by ranking się odwrócił (KASKADA F przestaje być szybsza na siedmiu zbiorach, a D na dwóch); na losowych liczbach 32-bitowych dodatkowo działa protokół powtarzania danych, a sposób kompilacji ma w zmierzonych konfiguracjach mniejszy wpływ niż wersja. Nie przypisujemy efektu konkretnej zmianie kodu ani flagi i nie badaliśmy sami wpływu sprzętu. Wynik wydania 2 dotyczył jednej, nieaktualnej wersji biblioteki i nie należało go uogólniać. <i>(Sformułowanie zawężone w wydaniu 3.1.)</i></p>
+<div class="tw"><table class="t small"><caption>Tabela 6.5. Dopasowane kompilacje FLINT: iloraz czasów <code>n_is_prime</code> (mediana z 8 serii, 95-procentowy przedział bootstrapowy). „Kompilacja”: natywny 3.4.0 / pakiet 3.4.0; „wersja”: natywny 3.6.0 / natywny 3.4.0 (te same flagi).</caption><thead><tr><th>zbiór</th><th class="num">kompilacja</th><th class="num">wersja</th><th class="num">łącznie</th></tr></thead><tbody>
+<tr><td>losowe nieparzyste 32-bit</td><td class="num">0,954 <small>[0,947; 0,956]</small></td><td class="num">0,816 <small>[0,813; 0,831]</small></td><td class="num">0,778 <small>[0,773; 0,793]</small></td></tr>
+<tr><td>losowe nieparzyste 48-bit</td><td class="num">0,995 <small>[0,969; 1,001]</small></td><td class="num">0,673 <small>[0,670; 0,679]</small></td><td class="num">0,668 <small>[0,662; 0,674]</small></td></tr>
+<tr><td>losowe nieparzyste 64-bit</td><td class="num">0,997 <small>[0,990; 1,003]</small></td><td class="num">0,741 <small>[0,741; 0,745]</small></td><td class="num">0,739 <small>[0,737; 0,742]</small></td></tr>
+<tr><td>pierwsze 32-bit</td><td class="num">0,941 <small>[0,938; 0,946]</small></td><td class="num">0,726 <small>[0,723; 0,729]</small></td><td class="num">0,685 <small>[0,684; 0,685]</small></td></tr>
+<tr><td>pierwsze 48-bit</td><td class="num">1,000 <small>[0,996; 1,002]</small></td><td class="num">0,649 <small>[0,648; 0,653]</small></td><td class="num">0,650 <small>[0,649; 0,651]</small></td></tr>
+<tr><td>pierwsze 64-bit</td><td class="num">1,001 <small>[0,997; 1,003]</small></td><td class="num">0,715 <small>[0,710; 0,718]</small></td><td class="num">0,716 <small>[0,712; 0,720]</small></td></tr>
+<tr><td>półpierwsze 31×32 bity</td><td class="num">1,002 <small>[1,001; 1,002]</small></td><td class="num">0,667 <small>[0,662; 0,668]</small></td><td class="num">0,668 <small>[0,663; 0,669]</small></td></tr>
+<tr><td>64-bit bez dzielnika ≤ 313</td><td class="num">1,004 <small>[1,001; 1,019]</small></td><td class="num">0,724 <small>[0,722; 0,726]</small></td><td class="num">0,726 <small>[0,725; 0,729]</small></td></tr>
+</tbody></table></div>
+</section>

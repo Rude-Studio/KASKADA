@@ -1,0 +1,8 @@
+ZIP bytes=203889146 SHA-256=a8db0d43c9b04cb1f9d19fc9a87da779c420a6d88f6c2c7b87cde377a7e1f7fe
+text bytes=663879564 SHA-256=3bf87f9a7fb5f64d0635534bdaee2b1e494f76d85596dcca678dc13e91cd6302 MD5=c9e5180ad35d4948df846a9ae0666bab
+entries=31894014 first=2047 last=18446744066047760377 below_2^32=2314 T=1937
+own_mr2_failures=0 without_mr12_witness=0 perfect_squares=2
+own_lucas_accepts=0 no_lucas_parameter=0 max_P=101 sanity=ok
+F_accepted=0 D_accepted=0 F_D_differences=0 config_errors=0
+verdict=PASS
+runner exit=0

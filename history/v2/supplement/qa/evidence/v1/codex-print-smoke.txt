@@ -1,0 +1,6 @@
+Codex-local PDF pipeline smoke check
+
+Date: 2026-12-10
+Command: python3 inline script using tools/browser.py Browser(Path('product')); opened a one-heading temporary HTML fixture in local Firefox and POSTed WebDriver /session/{id}/print.
+Observed: returned payload decoded to a valid PDF header (%PDF-), 7,976 bytes. Firefox WebDriver printed successfully. The temporary fixture was removed.
+Scope: verifies local print endpoint and PDF bytes only. Does not verify final publication layout, citations, page breaks, or mathematical content.

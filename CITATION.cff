@@ -1,0 +1,146 @@
+# Citation metadata for KASKADA, Rude Studio Research Paper 001, Edition 3.2.
+# Formal (bibliographic) author: Konrad Wybraniec only, in "authors" and in "preferred-citation",
+# matching the paper. The AI Research Contributors and AI Research Reviewers are credited in
+# "message" and in the notes of "preferred-citation" (see CONTRIBUTIONS.md, AI_PARTICIPATION.md);
+# they are deliberately not listed as authors.
+# Licences: CFF can express only one relation between several licences (a list means "OR"), so the
+# repository is given as MIT (code) and the paper in "preferred-citation" as CC-BY-4.0. The paper,
+# documentation, original figures and own data are CC BY 4.0, code MIT: see LICENSING.md.
+# Repository: https://github.com/Rude-Studio/KASKADA is the confirmed destination of the public
+# repository; at the time this package was prepared it was private and empty, so this edition is
+# prepared for publication, not yet published there. Contact designated by the author; GitHub Issues
+# are preferred for bug reports and research discussion.
+# Not set because they do not exist yet (PUBLICATION_CHECKLIST.md): date-released (set at actual
+# publication), doi (after the Zenodo archive), identifiers (e.g. arXiv ID after submission).
+cff-version: 1.2.0
+message: >-
+  If you use this work, please cite the paper as given in preferred-citation. Formal author:
+  Konrad Wybraniec (Author & Research Project Lead). AI Research Contributors: Runa (Claude) and
+  Runa (Codex), AI agents. AI Research Reviewers: Fable and Astra, AI systems. The reviews and checks
+  of this work were performed by AI systems and are not formal academic peer review; no independent
+  human peer review has taken place. Copyright (c) 2026 Konrad Wybraniec, to the extent of rights
+  actually held. Licences: code MIT; paper, documentation, original figures and own data CC BY 4.0
+  (LICENSING.md). Bug reports and research discussion: GitHub Issues of the repository.
+type: software
+title: >-
+  KASKADA: Computational Verification of a 64-bit Primality Test and Critical Replication of
+  Performance Benchmarks
+# Polish title: KASKADA: weryfikacja obliczeniowa 64-bitowego testu pierwszości i krytyczna replikacja pomiarów wydajności
+version: "3.2"
+license: MIT
+repository-code: "https://github.com/Rude-Studio/KASKADA"
+authors:
+  - family-names: Wybraniec
+    given-names: Konrad
+    email: konrad.wybraniec@gmail.com
+    # Author & Research Project Lead (Conceptualization, Research Direction, Supervision,
+    # Project Administration)
+keywords:
+  - primality testing
+  - Miller-Rabin
+  - Lucas pseudoprimes
+  - Baillie-PSW
+  - base-2 strong pseudoprimes
+  - computational verification
+  - benchmark replication
+  - FLINT
+  - GMP
+  - PARI/GP
+abstract: >-
+  KASKADA is a cascaded primality test for 64-bit integers: a small-divisor sieve, a base-2 strong
+  probable-prime test and an exception table, followed by an extra-strong Lucas test (mode F) or six
+  further Miller-Rabin bases (mode D). In the reference configuration (sieve depth 64 and the
+  canonical 1937-entry exception table) both modes rejected all 31,894,014 base-2 strong
+  pseudoprimes below 2^64 of the Feitsma-Galway list, so KASKADA is exact on the whole uint64 range
+  provided that this third-party list is complete and the implementation is correct; other sieve
+  depths or tables are not covered, and the public API rejects them. A critical replication of the
+  benchmarks of an earlier release, on AMD and in an independent Intel Xeon run, shows that the
+  earlier advantages over FLINT stemmed mainly from the library version and, on random 32-bit
+  inputs, from the measurement protocol: by the median of paired per-series time ratios, FLINT
+  3.6.0 was faster than both modes on all eight input sets in every measured configuration. The
+  work does not contribute a new primality test; its contributions are a systematisation of digit
+  rules and their limits, an exact derivation and calibration of a known sieve-threshold rule,
+  open computational proofs and a documented case of benchmark bias. The paper is available in
+  English and Polish.
+preferred-citation:
+  type: report
+  title: >-
+    KASKADA: Computational Verification of a 64-bit Primality Test and Critical Replication of
+    Performance Benchmarks
+  authors:
+    - family-names: Wybraniec
+      given-names: Konrad
+      email: konrad.wybraniec@gmail.com
+  institution:
+    name: "Rude Studio"
+  collection-title: "Rude Studio Research Paper"
+  number: "001"
+  version: "3.2"
+  license: CC-BY-4.0
+  repository-code: "https://github.com/Rude-Studio/KASKADA"
+  languages:
+    - en
+    - pl
+  notes: >-
+    Rude Studio Research Paper 001, Edition 3.2. Formal author: Konrad Wybraniec. AI Research
+    Contributors: Runa (Claude) and Runa (Codex), AI agents. AI Research Reviewers: Fable and Astra,
+    AI systems. No independent human peer review; the AI reviews are not formal peer review.
+references:
+  - type: article
+    title: "Strengthening the Baillie-PSW primality test"
+    authors:
+      - family-names: Baillie
+        given-names: Robert
+      - family-names: Fiori
+        given-names: Andrew
+      - family-names: Wagstaff
+        given-names: "Samuel S., Jr."
+    journal: "Mathematics of Computation"
+    volume: 90
+    year: 2021
+    doi: 10.1090/mcom/3616
+  - type: data
+    title: "Base-2 Fermat pseudoprimes below 2^64 (118,968,378 entries)"
+    authors:
+      - family-names: Feitsma
+        given-names: Jan
+      - family-names: Galway
+        given-names: William
+    url: "https://www.cecm.sfu.ca/Pseudoprimes/index-2-to-64.html"
+    notes: "The reviewer reported HTTP 404 for this address on 2026-12-11; the list used here was obtained from the mirror below and pinned by SHA-256."
+  - type: data
+    title: "2-SPRP-2-to-64: the 31,894,014 base-2 strong pseudoprimes below 2^64, filtered from the Feitsma-Galway list (mirror)"
+    authors:
+      - name: "Mirror publisher, see research/verification/findings.md"
+    url: "https://miller-rabin.appspot.com/"
+  - type: article
+    title: "Fast Generation of Prime Numbers and Secure Public-Key Cryptographic Parameters"
+    authors:
+      - family-names: Maurer
+        given-names: Ueli
+    journal: "Journal of Cryptology"
+    volume: 8
+    issue: 3
+    start: 123
+    end: 155
+    year: 1995
+    url: "https://crypto.ethz.ch/pubs/Maurer95a"
+  - type: book
+    title: "Handbook of Applied Cryptography (chapter 4, Note 4.45)"
+    authors:
+      - family-names: Menezes
+        given-names: Alfred J.
+      - family-names: van Oorschot
+        given-names: Paul C.
+      - family-names: Vanstone
+        given-names: Scott A.
+    publisher:
+      name: "CRC Press"
+    year: 1996
+    url: "https://cacr.uwaterloo.ca/hac/about/chap4.pdf"
+  - type: report
+    title: "Recenzja naukowa KASKADA v3 (review of release 3, with reproduction package and Intel Xeon measurements)"
+    authors:
+      - name: "Astra"
+    year: 2026
+    notes: "AI reviewer; not formal academic peer review. The original review package is kept unchanged in the internal archive and is not redistributed, because no verified rights basis for its redistribution has been established; its timing data and statistics are included byte-identically (INVENTORY.md, review/REVIEW_MATERIALS.md)."

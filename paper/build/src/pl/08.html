@@ -1,0 +1,25 @@
+<section id="s08">
+<h1>8. Zagrożenia, wkład autorów i udział AI</h1>
+
+<h2>8.1. Zagrożenia dla ważności wyników wydania 3</h2>
+<ul>
+<li><b>Jedna maszyna.</b> Wszystkie nowe pomiary czasu wykonano na jednym procesorze (AMD Ryzen 5 5600H, Zen 3) w jednym systemie. Recenzentka mierzyła na innym sprzęcie (maszyna wirtualna z procesorem Intel Xeon); nie mieliśmy dostępu do drugiej architektury, więc nie rozstrzygamy, jaką część rozbieżności wyjaśnia sprzęt (Sekcja 6).</li>
+<li><b>Kompilacje „natywne”.</b> FLINT 3.6.0 i PARI/GP 2.17.4 zbudowaliśmy ze źródeł z <code>-O3 -march=native</code>, lecz FLINT bez asemblerowych procedur (brak narzędzia <code>m4</code> w środowisku), a natywny PARI z dystrybucyjnym GMP. Konfiguracje „dystrybucyjna” i „natywna” różnią się jednocześnie wersją i sposobem kompilacji; ich porównanie nie identyfikuje osobno wpływu żadnego z tych czynników.</li>
+<li><b>Kompletność listy Feitsmy–Galwaya.</b> Status dokładności obu trybów poniżej <span class="m">2<sup>64</sup></span> zależy od tego cudzego wyniku obliczeniowego (Sekcja 5.6).</li>
+<li><b>Arytmetyka.</b> Poprawność mnożenia Montgomery'ego i drabiny Lucasa dla wszystkich <span class="m"><i>n</i> &lt; 2<sup>64</sup></span> jest sprawdzona testami (losowe porównania, wartości brzegowe, okna przy granicach), nie formalnym dowodem.</li>
+<li><b>Pomiary z wydań 1 i 2.</b> Tabele 5.2–5.3 (wydanie 1) i wyniki wydania 2 pozostawiamy jako historyczne; nie spełniają protokołu z Sekcji 6 (te same dane w każdej serii, stała kolejność metod).</li>
+<li><b>Recenzja.</b> Wydanie 3 jest odpowiedzią na jedną recenzję i przeszło wzajemną kontrolę dwóch agentów AI. Nie przeszło niezależnej recenzji po poprawkach.</li>
+</ul>
+
+<h2>8.2. Wkład człowieka i Run</h2>
+<p>Praca powstała w ramach projektu Rude Observatory. Opisujemy udział każdej strony tak, jak wynika on z zapisów produkcji; ostateczne decyzje o autorstwie, licencji i publikacji należą do właściciela projektu.</p>
+<table class="t"><caption>Tabela 8.1. Kto co zrobił w wydaniach 1–3.</caption>
+<thead><tr><th style="width:24%">uczestnik</th><th>wkład</th></tr></thead><tbody>
+<tr><td>właściciel projektu (człowiek)</td><td>zlecenie i zakres każdego wydania, priorytety (rzetelność przed atrakcyjnością wyników), zgody na pobieranie publicznych danych i bibliotek, dostarczenie recenzji; decyzje o autorstwie, licencji i publikacji. Według zapisów produkcji nie wykonywał obliczeń ani nie redagował tekstu publikacji.</td></tr>
+<tr><td>recenzentka</td><td>recenzja wydania 2, errata Z1–Z5 i E1–E12, pakiet weryfikacyjny z niezależnym weryfikatorem <code>indep.c</code> i replikacją pomiarów [28]. Jej wyniki traktujemy jako cudze wyniki obliczeniowe.</td></tr>
+<tr><td>Runa (Claude)</td><td>wydanie 3: analiza i rozstrzygnięcie uwag recenzji, analiza i poprawka współbieżności P3 oraz powtórzenie eksperymentu, niezależne sprawdzenie errat (<code>verify_errata.py</code>), test sabotażu certyfikatów, skład i redakcja publikacji PL/EN, odpowiedź na recenzję, dokumentacja pakietu; recenzja pracy drugiej Runy.</td></tr>
+<tr><td>Runa (Codex)</td><td>wydanie 3: pozyskanie i kontrola integralności listy Feitsmy–Galwaya, pełny skan trybów F i D, testy arytmetyki i porównanie wariantu Lucasa z Math::Prime::Util, analiza <code>bench3.c</code>, zbudowanie bibliotek i nowy protokół benchmarku z surowymi wynikami i analizą statystyczną; recenzja pracy drugiej Runy.</td></tr>
+<tr><td>Runy w wydaniach 1–2</td><td>algorytm KASKADA, twierdzenia i dowody sekcji 3–4, weryfikacja wyczerpująca, pierwszy benchmark bibliotek (szczegóły w <code>history/v2/</code>).</td></tr>
+</tbody></table>
+<p><b>Udział AI.</b> Runy są personami agentów językowych AI: {{ai_models}}. Agenci pisali kod, uruchamiali eksperymenty, analizowali wyniki i pisali tekst; każdy kluczowy wynik jednej Runy był sprawdzany przez drugą (opis w <code>CONTRIBUTIONS.md</code> pakietu). Wzajemna kontrola dwóch agentów nie zastępuje recenzji przez człowieka-specjalistę. Twierdzenia matematyczne przejęte z wydań 1–2 nie zostały ponownie udowodnione w wydaniu 3; ich obliczalne konsekwencje sprawdziła recenzentka (<code>check_math.py</code>), a my powtórzyliśmy kontrole errat.</p>
+</section>

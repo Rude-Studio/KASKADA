@@ -1,0 +1,6 @@
+Independent spot-check of current generated content/03_wzorce.html, Table 3.3
+
+Method: Python 3 arbitrary-precision integer multiplication checked each displayed factorization of 2^w−1 and 2^w+1 for w=16,24,32,48,64. Each distinct displayed factor was independently tested for primality by trial division through its integer square root (wheel skipping multiples of 2 and 3).
+
+Observed: all 10 products equal the stated 2^w±1 values; every displayed factor is prime. PASS.
+Limits: this checks Table 3.3 values only, not the broader block-rule proofs or other tables.

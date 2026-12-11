@@ -1,0 +1,60 @@
+@page { size: A4; margin: 20mm 21mm 22mm 21mm; @bottom-center { content: counter(page); color: #777; font: 9pt 'DejaVu Sans', sans-serif; } }
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html { font-family: 'DejaVu Serif', Georgia, serif; color: #20232a; background: #fff; font-size: 10.4pt; line-height: 1.48; }
+body { margin: 0; }
+.titlepage { min-height: 230mm; display: flex; flex-direction: column; justify-content: center; }
+.eyebrow { font: bold 9pt 'DejaVu Sans', sans-serif; letter-spacing: .16em; color: #a34a25; margin: 0 0 18mm; }
+h1 { font: bold 25pt 'DejaVu Sans', sans-serif; line-height: 1.17; color: #222b38; margin: 0 0 5mm; }
+.subtitle { font: 15pt 'DejaVu Sans', sans-serif; line-height: 1.35; color: #a34a25; margin: 0 0 14mm; }
+.authors, .date { font: 10pt 'DejaVu Sans', sans-serif; color: #5b6270; margin: 1mm 0; }
+.abstract { border-top: 1.4pt solid #d88a55; margin-top: 12mm; padding-top: 5mm; }
+.abstract h2 { font: bold 12pt 'DejaVu Sans', sans-serif; color: #263445; margin: 0 0 3mm; }
+.abstract p { font-size: 9.8pt; line-height: 1.34; margin: 0 0 2mm; }
+section { page-break-before: always; }
+.titlepage + section { page-break-before: always; }
+section h1 { font-size: 17pt; border-bottom: 1pt solid #d7dce2; padding-bottom: 2mm; margin-bottom: 7mm; }
+section h2 { font: bold 12pt 'DejaVu Sans', sans-serif; color: #36485a; margin: 7mm 0 2mm; page-break-after: avoid; }
+p { margin: 0 0 3.2mm; orphans: 3; widows: 3; }
+.references { font-size: 9pt; line-height: 1.38; }
+.references li { padding-left: 1mm; margin-bottom: 3.2mm; break-inside: avoid; }
+a { color: #245c80; text-decoration: none; overflow-wrap: anywhere; }
+strong { color: #252c35; }
+/* Partner-authored proof and algorithm fragments */
+div.thm, div.lem, div.def, div.note { border-left: 2.4pt solid #bd7046; background: #f8f6f2; padding: 3mm 4mm; margin: 4mm 0; break-inside: avoid; }
+div.note { border-left-color: #7a8a99; background: #f4f6f8; }
+div.proof { margin: 2mm 0 4mm 4mm; padding-left: 4mm; border-left: 1pt solid #d5d9de; }
+div.eq { text-align: center; margin: 3mm 0; font-size: 11pt; line-height: 1.6; break-inside: avoid; }
+span.m { white-space: normal; }
+span.qed { white-space: nowrap; }
+pre.code { font: 8.5pt/1.35 'DejaVu Sans Mono', monospace; background: #f5f6f8; border: 0.5pt solid #d9dee4; padding: 3mm; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+table.t { width: 100%; border-collapse: collapse; margin: 4mm 0; font-size: 9pt; line-height: 1.3; }
+table.t caption { caption-side: top; text-align: left; font-style: italic; margin-bottom: 2mm; }
+table.t thead { display: table-header-group; }
+table.t th, table.t td { border-bottom: 0.5pt solid #cbd1d8; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+table.t thead th { font-family: 'DejaVu Sans', sans-serif; font-weight: bold; color: #344456; background: #eef1f4; }
+code { font: 0.93em 'DejaVu Sans Mono', monospace; }
+/* Keep the survey from spilling a few orphan lines onto a mostly blank page. */
+body > section:nth-of-type(2) p { font-size: 9.7pt; line-height: 1.26; margin-bottom: 1.4mm; }
+body > section:nth-of-type(2) h2 { margin-top: 5mm; margin-bottom: 1.8mm; }
+/* Keep the wide benchmark table intact and repeat headers when data tables span pages. */
+#s05 table.t:nth-of-type(3) { break-inside: avoid; page-break-inside: avoid; }
+#s05 table.t:nth-of-type(4) { break-inside: avoid; page-break-inside: avoid; }
+#s05 table.t:nth-of-type(4) th, #s05 table.t:nth-of-type(4) td { padding: 0.8mm 1.5mm; }
+#s05 h2:nth-of-type(3) { break-before: page; page-break-before: always; break-after: avoid; page-break-after: avoid; }
+#s05 h2:nth-of-type(3) + br { display: none; }
+#s05 table.t tr, #s06 table.t tr, #s07 table.t tr { break-inside: avoid; page-break-inside: avoid; }
+#s03 table.t:nth-of-type(3) { break-inside: avoid; page-break-inside: avoid; }
+#s91 pre.code:first-of-type { break-inside: auto; page-break-inside: auto; }
+#s06 div.tw { break-inside: avoid; page-break-inside: avoid; }
+/* On-screen reading of paper.html only (print/PDF unaffected). */
+@media screen { body { max-width: 1050px; margin: 0 auto; padding: 1rem 1.2rem; } #s06 div.tw { overflow-x: auto; } }
+@media screen and (max-width: 760px) {
+  body { padding: 0.6rem; }
+  table.t { display: block; overflow-x: auto; max-width: 100%; }
+  #s06 div.tw table.t { display: table; min-width: 560px; }
+  pre, pre.code { overflow-x: auto; max-width: 100%; }
+  svg { max-width: 100%; height: auto; }
+  code { overflow-wrap: anywhere; word-break: break-all; }
+  .abstract, .titlepage { max-width: 100%; }
+}

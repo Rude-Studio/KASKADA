@@ -1,0 +1,8 @@
+speed-up of KASKADA (depth 64) = time(other) / time(KASKADA); >1 means KASKADA is faster
+baseline                                      mixed 64-bit     primes 64-bit  semiprimes 32x32      mixed 32-bit      mixed 48-bit
+MR 7 bases, no prefilter                              3.63              2.43              0.96              4.27              3.37
+MR 7 bases + trial by 12 primes                       1.69              2.44              0.98              2.41              1.69
+MR 12 bases + trial by 12 primes                      2.24              4.09              0.98              3.46              2.33
+Baillie-PSW + trial by 12 primes                      1.60              2.31              0.94              2.06              1.55
+BPSW, Montgomery Lucas + trial by 12                  1.48              1.98              0.94              1.99              1.44
+BPSW, extra-strong Lucas + trial by 12                1.16              0.98              0.94              1.43              1.09

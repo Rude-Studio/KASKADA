@@ -1,0 +1,6 @@
+entries=0 parse_errors=0 order_violations=0 first=0 last=0 below_2^32=0 even=0
+own base-2 strong test failures=0  not shown composite by own MR(12 bases)=0  perfect squares=0
+own extra-strong Lucas (P=3,4,..): passes=0 no-parameter=0 max P=0  sanity on 3 primes=ok
+KASKADA F accepted=0  KASKADA D accepted=0  exception table entries loaded=1937
+verdict=PASS
+historical scanner exit=0 (empty input)

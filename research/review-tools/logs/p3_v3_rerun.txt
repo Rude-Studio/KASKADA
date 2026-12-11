@@ -1,0 +1,45 @@
+== indep_orig_digest OMP_NUM_THREADS=4
+P3 sieving primes below 2^32 used: 203280220 (+ the prime 2)
+P3 window 0 sieve digest fnv1a64=79da036a7254fc69 threads=4
+P3 window 1 sieve digest fnv1a64=52a0526e3939fee5 threads=4
+P3 window 2 sieve digest fnv1a64=449e864111ffc0ba threads=4
+P3 window 3 sieve digest fnv1a64=df7bf699e03eb726 threads=4
+P3 window 4 sieve digest fnv1a64=18d7b2294d5cd7ae threads=4
+P3 window start=18446744073575333887: primes by sieve=3024312  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=9223372036787666944: primes by sieve=3074348  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=4227858432: primes by sieve=6052241  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=4611686018360279040: primes by sieve=3124681  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=18446744069347475456: primes by sieve=3025633  KASKADA F mismatches=0  KASKADA D mismatches=0
+elapsed 27.6s, exit=0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:27.63
+	Maximum resident set size (kbytes): 661740
+== indep_fixed OMP_NUM_THREADS=4
+P3 sieving primes below 2^32 used: 203280220 (+ the prime 2)
+P3 window 0 sieve digest fnv1a64=79da036a7254fc69 threads=4
+P3 window 1 sieve digest fnv1a64=52a0526e3939fee5 threads=4
+P3 window 2 sieve digest fnv1a64=449e864111ffc0ba threads=4
+P3 window 3 sieve digest fnv1a64=df7bf699e03eb726 threads=4
+P3 window 4 sieve digest fnv1a64=18d7b2294d5cd7ae threads=4
+P3 window start=18446744073575333887: primes by sieve=3024312  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=9223372036787666944: primes by sieve=3074348  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=4227858432: primes by sieve=6052241  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=4611686018360279040: primes by sieve=3124681  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=18446744069347475456: primes by sieve=3025633  KASKADA F mismatches=0  KASKADA D mismatches=0
+elapsed 28.6s, exit=0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:28.68
+	Maximum resident set size (kbytes): 661896
+== indep_fixed OMP_NUM_THREADS=1
+P3 sieving primes below 2^32 used: 203280220 (+ the prime 2)
+P3 window 0 sieve digest fnv1a64=79da036a7254fc69 threads=1
+P3 window 1 sieve digest fnv1a64=52a0526e3939fee5 threads=1
+P3 window 2 sieve digest fnv1a64=449e864111ffc0ba threads=1
+P3 window 3 sieve digest fnv1a64=df7bf699e03eb726 threads=1
+P3 window 4 sieve digest fnv1a64=18d7b2294d5cd7ae threads=1
+P3 window start=18446744073575333887: primes by sieve=3024312  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=9223372036787666944: primes by sieve=3074348  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=4227858432: primes by sieve=6052241  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=4611686018360279040: primes by sieve=3124681  KASKADA F mismatches=0  KASKADA D mismatches=0
+P3 window start=18446744069347475456: primes by sieve=3025633  KASKADA F mismatches=0  KASKADA D mismatches=0
+elapsed 80.1s, exit=0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:20.14
+	Maximum resident set size (kbytes): 658756

@@ -1,0 +1,26 @@
+Final PDF visual QA (v12)
+========================
+
+Artifact: product/paper.pdf
+SHA-256: f7e4c4ec61d77fbcd904ac49f46b381e13bb2c4862c154f02c2d6f3e6dba4136
+Pages: 31 (A4)
+Rendered with: pdftoppm -png -r 85
+Images/contact sheets: qa/evidence/pdf-pages-v12/page-*.png and contact-*.png
+
+Coverage and observations
+------------------------
+Rendered all 31 pages and inspected all three contact sheets. The page flow
+matches the prior reviewed layout. Full-size inspection of pages 19-20 confirmed
+the new [5] Sorenson-Webster and [8] GMP citations appear with spacing and the
+benchmark table remains legible. Pages 26-27 show the newly cited bibliography
+entries; no clipping or layout shift found. Appendix remains dense at 6.4 pt as
+previously reported, but all columns and page transitions are visible.
+
+Checks on these exact bytes
+---------------------------
+- pdfinfo: tagged, A4, 31 pages, unencrypted, PDF 1.4.
+- pdftotext -layout saved as qa/evidence/paper-extract.txt.
+- python3 qa/check_manuscript.py: PASS, 21 bibliography entries, 22 keys,
+  27 resolved keyed citations, 13/13 method families.
+- python3 qa/integration_check.py: PASS, 149 checks, citations 1-21.
+- Extracted-text glue scan: no citation immediately followed by a word.

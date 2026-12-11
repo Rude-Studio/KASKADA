@@ -1,0 +1,22 @@
+empty: rc=2: unexpected entry count or endpoints: 0 records
+truncated lineset: rc=2: unexpected entry count or endpoints: 2 records
+unterminated: rc=2: malformed decimal record at row 1
+embedded NUL: rc=2: malformed decimal record at row 1
+trailing garbage after CR: rc=2: malformed decimal record at row 1
+overflow: rc=2: malformed decimal record at row 1
+overlong: rc=2: malformed decimal record at row 1
+blank: rc=2: malformed decimal record at row 1
+signed: rc=2: malformed decimal record at row 1
+duplicate: rc=2: unexpected count, range, parity or order at row 2
+descending: rc=2: unexpected count, range, parity or order at row 2
+even: rc=2: unexpected count, range, parity or order at row 1
+rc=2: reading pseudoprime list: Is a directory
+rc=2: invalid canonical exception table
+rc=1: FG scan failed: ZIP size mismatch
+rc=1: FG scan failed: ZIP SHA-256 mismatch
+rc=1: invalid canonical exception table
+FG scan failed: fg_crosscheck exit status 2
+same-length text modification rejected: decompressed text size, SHA-256 or MD5 mismatch
+CRC failure detected: Bad CRC-32 for file '2-SPRP-2-to-64.txt'
+FG failure gates: all expected failures observed
+runner exit=0

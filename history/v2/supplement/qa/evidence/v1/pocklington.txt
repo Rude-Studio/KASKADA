@@ -1,0 +1,10 @@
+2^61-1 (Mersenne)                bits=  61  BPSW=True   Pocklington certificate verified=True  F=2 * 3^2 * 5^2 * 7 * 11 * 13 * 31 * 41 * 61 * 151 * 331 * 1321
+2^89-1 (Mersenne)                bits=  89  BPSW=True   Pocklington certificate verified=True  F=2 * 3 * 5 * 17 * 23 * 89 * 353 * 397 * 683 * 2113 * 2931542417
+2^127-1 (Mersenne)               bits= 127  BPSW=True   Pocklington certificate verified=True  F=2 * 3^3 * 7^2 * 19 * 43 * 73 * 127 * 337 * 5419 * 92737 * 649657 * 77158673929
+2^64+13                          bits=  65  BPSW=True   Pocklington certificate verified=True  F=2^2 * 7 * 658812288346769701
+10^30+57                         bits= 100  BPSW=True   Pocklington certificate verified=True  F=2^3 * 3 * 79043 * 3998741 * 290240017 * 454197539
+composite 2^127+1                bits= 128  BPSW=False  no Pocklington certificate found (composite, or n-1 not factored far enough)
+Carmichael 561                   bits=  10  BPSW=False  no Pocklington certificate found (composite, or n-1 not factored far enough)
+Fermat F5 = 641*6700417          bits=  33  BPSW=False  no Pocklington certificate found (composite, or n-1 not factored far enough)
+45*2^200+1 (Proth-type)          bits= 206  BPSW=True   Pocklington certificate verified=True  F=(3 prime factors, largest 3 bits)
+267*2^300+1 (Proth-type)         bits= 309  BPSW=True   Pocklington certificate verified=True  F=(3 prime factors, largest 7 bits)

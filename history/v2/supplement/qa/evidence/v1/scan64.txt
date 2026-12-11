@@ -1,0 +1,7 @@
+(a) random odd 64-bit: 200000000 numbers (9231603 prime), disagreements = 0
+(b) window of 2^27 consecutive integers starting at 18446744073575333887: primes 3024312, disagreements = 0
+(b) window of 2^27 consecutive integers starting at 9223372036787666944: primes 3074348, disagreements = 0
+(b) window of 2^27 consecutive integers starting at 4227858432: primes 6052241, disagreements = 0
+(b) window of 2^27 consecutive integers starting at 4611686018360279040: primes 3124681, disagreements = 0
+(b) window of 2^27 consecutive integers starting at 18446744069347475456: primes 3025633, disagreements = 0
+(c) structured composites (squares, semiprimes of mixed sizes, Chernick Carmichael numbers): 6001883 tested, wrongly accepted/disagreements = 0
