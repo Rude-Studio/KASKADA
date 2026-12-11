@@ -7,7 +7,9 @@ Polish edition: *KASKADA: weryfikacja obliczeniowa 64-bitowego testu pierwszośc
 pomiarów wydajności* ([`paper/pl/`](paper/pl/), summary [below](#streszczenie-pl)).
 
 > **Edition 3.2 · 11 December 2026.** [GitHub release v3.2](https://github.com/Rude-Studio/KASKADA/releases/tag/v3.2).
-> DOI and arXiv identifier are pending ([PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md)).
+> **Archived on Zenodo:** [DOI 10.5281/zenodo.25099510](https://doi.org/10.5281/zenodo.25099510) (edition 3.2).
+> All versions: [DOI 10.5281/zenodo.25099509](https://doi.org/10.5281/zenodo.25099509).
+> arXiv submission is pending ([PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md)).
 >
 > **Review status.** The work was reviewed only by AI systems (Fable, Astra and independent AI-based
 > checks). **No independent human peer review has taken place**, and the AI reviews are not formal
@@ -157,15 +159,18 @@ protected by copyright. File-by-file scope: [LICENSING.md](LICENSING.md).
 
 ## Citation
 
-The formal bibliographic author is Konrad Wybraniec (machine-readable: [CITATION.cff](CITATION.cff)):
+The formal bibliographic author is Konrad Wybraniec ([ORCID 0009-0008-2713-3328](https://orcid.org/0009-0008-2713-3328);
+machine-readable: [CITATION.cff](CITATION.cff)):
 
 > Konrad Wybraniec. *KASKADA: Computational Verification of a 64-bit Primality Test and Critical
 > Replication of Performance Benchmarks.* Rude Studio, Research Paper 001, Edition 3.2.
-> https://github.com/Rude-Studio/KASKADA. AI Research Contributors: Runa (Claude), Runa (Codex).
+> 11 December 2026. https://doi.org/10.5281/zenodo.25099510.
+> AI Research Contributors: Runa (Claude), Runa (Codex).
 > Not formally peer reviewed.
 
-Please keep the AI contributor credit when citing. A DOI will be added once the release is archived;
-until then, cite the edition and repository.
+Please keep the AI contributor credit when citing. Use the edition-specific DOI above to cite the
+archived release; the [GitHub tag v3.2](https://github.com/Rude-Studio/KASKADA/releases/tag/v3.2)
+remains unchanged. The DOI and ORCID were added to the main branch after archiving.
 
 ## Contact
 

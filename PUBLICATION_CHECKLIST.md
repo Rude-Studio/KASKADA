@@ -4,8 +4,9 @@ KASKADA — Rude Studio, Research Paper 001, Edition 3.2.
 
 Edition 3.2 is dated **11 December 2026**, with release tag `v3.2` at
 <https://github.com/Rude-Studio/KASKADA>. The reviewed public tree was imported into the private
-repository and verified against its manifest. This release-metadata commit precedes the owner
-changing repository visibility. DOI and arXiv identifier remain pending. The steps below distinguish
+repository and verified against its manifest. On 11 December 2026 the owner made the GitHub release
+public and published the Zenodo archive. The edition-specific DOI is [10.5281/zenodo.25099510](https://doi.org/10.5281/zenodo.25099510);
+the all-versions DOI is [10.5281/zenodo.25099509](https://doi.org/10.5281/zenodo.25099509). arXiv submission remains pending. The steps below distinguish
 completed preparation from release actions and genuinely open questions.
 
 ## Decided and implemented in this package
@@ -30,8 +31,8 @@ completed preparation from release actions and genuinely open questions.
 | # | Step | Notes |
 | --- | --- | --- |
 | 1 | **Import public tree — completed** | Only the reviewed public tree was imported to `main`; fresh-clone verification passed. Commit identity uses a GitHub noreply address. |
-| 2 | **Release date and visibility** | The author approved 2026-12-11 for `v3.2`. Citation metadata and manifest are updated in the tagged commit. The owner controls the separate change to public visibility. |
-| 3 | **GitHub release and Zenodo archive** | Create release `v3.2` from that commit; archive it on Zenodo, with the font notices of `LICENSES/fonts/` alongside any stand-alone PDF; add the minted DOI to `CITATION.cff` (`doi`/`identifiers`) and the README, in a documented follow-up commit. No DOI exists before that. |
+| 2 | **Release date and visibility — completed** | The author approved 2026-12-11 for `v3.2` and made the repository public on that date. The tagged commit retains the original release metadata and manifest. |
+| 3 | **GitHub release and Zenodo archive — completed** | Public release `v3.2` and [Zenodo record 25099510](https://zenodo.org/records/25099510) are available, including both PDFs, the release source ZIP and font notices/licences. Both DOI redirects were verified on 2026-12-11. The DOI and author ORCID are recorded in `CITATION.cff` and the README in a metadata-only follow-up; the published tag is unchanged. |
 | 4 | **arXiv submission** | After Zenodo: arXiv metadata, categories and endorsement are settled at submission (proposal in the internal `release/PUBLICATION_METADATA.md`). Check venue-specific requirements at that time, including how the font notices of `LICENSES/fonts/` accompany a stand-alone PDF; do not claim acceptance. |
 
 ## Open — genuinely undecided

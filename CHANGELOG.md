@@ -3,6 +3,15 @@
 Edition 3.2 is dated 11 December 2026. Dates of earlier internal releases are working dates,
 not public release dates ([PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md)).
 
+## Edition 3.2 — Zenodo archive and ORCID metadata, 11 December 2026
+
+* Published the public Zenodo archive, edition DOI [10.5281/zenodo.25099510](https://doi.org/10.5281/zenodo.25099510)
+  (all versions: [10.5281/zenodo.25099509](https://doi.org/10.5281/zenodo.25099509)), and recorded the author ORCID
+  [0009-0008-2713-3328](https://orcid.org/0009-0008-2713-3328). Updated the README, citation metadata,
+  publication checklist, limitations and repository manifest on the main branch. The tag v3.2,
+  archived PDFs, scientific content, source code, datasets and historical archives remain unchanged.
+  arXiv submission is pending.
+
 ## Edition 3.2 — release metadata, 11 December 2026
 
 * Recorded the release date in both citation entries, linked the GitHub release, and updated the

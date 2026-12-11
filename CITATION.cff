@@ -8,7 +8,8 @@
 # documentation, original figures and own data are CC BY 4.0, code MIT: see LICENSING.md.
 # Repository: https://github.com/Rude-Studio/KASKADA. Edition 3.2 release date: 2026-12-11.
 # Contact designated by the author; GitHub Issues are preferred for bug reports and discussion.
-# DOI and arXiv identifier are pending their respective archive/submission steps.
+# Zenodo archive DOI (edition 3.2): 10.5281/zenodo.25099510. All-versions DOI: 10.5281/zenodo.25099509.
+# arXiv submission is pending. The archive DOI refers to the tagged release, not this metadata-only follow-up.
 cff-version: 1.2.0
 message: >-
   If you use this work, please cite the paper as given in preferred-citation. Formal author:
@@ -25,11 +26,13 @@ title: >-
 # Polish title: KASKADA: weryfikacja obliczeniowa 64-bitowego testu pierwszości i krytyczna replikacja pomiarów wydajności
 version: "3.2"
 date-released: "2026-12-11"
+doi: "10.5281/zenodo.25099510"
 license: MIT
 repository-code: "https://github.com/Rude-Studio/KASKADA"
 authors:
   - family-names: Wybraniec
     given-names: Konrad
+    orcid: "https://orcid.org/0009-0008-2713-3328"
     email: konrad.wybraniec@gmail.com
     # Author & Research Project Lead (Conceptualization, Research Direction, Supervision,
     # Project Administration)
@@ -68,6 +71,7 @@ preferred-citation:
   authors:
     - family-names: Wybraniec
       given-names: Konrad
+      orcid: "https://orcid.org/0009-0008-2713-3328"
       email: konrad.wybraniec@gmail.com
   institution:
     name: "Rude Studio"
@@ -75,6 +79,7 @@ preferred-citation:
   number: "001"
   version: "3.2"
   date-released: "2026-12-11"
+  doi: "10.5281/zenodo.25099510"
   license: CC-BY-4.0
   repository-code: "https://github.com/Rude-Studio/KASKADA"
   languages:
